@@ -1,0 +1,40 @@
+validation:
+  rules:
+    claim_requires_evidence:
+      enabled: true
+      severity: high
+    knowledge_claim_requires_citation:
+      enabled: true
+      severity: high
+    high_confidence_requires_multiple_evidence:
+      enabled: true
+      severity: medium
+      # P2 (故障诊断分析优化.md): 修正配置死键 —— 代码读的是
+      # min_independent_evidence_count (旧键 min_evidence 从未生效, 实际一直按默认 3)。
+      min_independent_evidence_count: 3
+    report_must_include_limitations:
+      enabled: true
+      severity: high
+    report_must_include_alternative_explanations:
+      enabled: true
+      severity: medium
+    recommendation_requires_confidence_and_review:
+      enabled: true
+      severity: medium
+      min_confidence: medium
+    gmf_sideband_cannot_localize_alone:
+      enabled: true
+      severity: medium
+    envelope_requires_band_source:
+      enabled: true
+      severity: medium
+    envelope_single_band_overclaim:
+      enabled: true
+      severity: medium
+    # E5 (PoC改进建议): 良性结论 + 故障族证据并存 → 疑似局部故障未升级 (漏报比过报危险)
+    benign_conclusion_with_fault_family:
+      enabled: true
+      severity: medium
+    variable_speed_fft_warning_required:
+      enabled: true
+      severity: medium

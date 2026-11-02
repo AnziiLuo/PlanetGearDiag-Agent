@@ -1,0 +1,1 @@
+"""Knowledge cards subpackage."""

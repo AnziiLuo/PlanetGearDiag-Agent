@@ -1,0 +1,312 @@
+# 阶段四：证据本体配置 (Evidence Ontology)
+# 作用：定义不同 evidence_type 的语义、默认对各假设的支持/反驳强度、典型局限。
+# 维护方式：由领域专家维护;新增信号处理 skill 后应同步增加对应条目。
+# 加载入口：core.ontology.evidence_ontology.EvidenceOntology
+
+evidence_types:
+  time_domain_impulsiveness:
+    description: "时域冲击性或高阶统计异常(峰度、Crest 等)"
+    default_quality_weight: 0.45
+    supports:
+      planet_gear_local_fault: 0.20
+      planet_bearing_fault: 0.20
+      sensor_mount_looseness: 0.15
+    refutes: {}
+    limitations:
+      - "不能定位故障部件"
+      - "高峭度可能来自传感器异常或孤立离群点"
+
+  gmf_sideband_pattern:
+    description: "GMF 附近存在边带结构"
+    default_quality_weight: 0.65
+    # M6: GMF 边带只说明啮合频率附近有调制, 单独不能定位部件 (与 limitations 一致).
+    # 主要支持"载波/啮合调制"中间观察, 仅弱支持具体局部故障 (须独立定位证据佐证).
+    supports:
+      carrier_modulation_only: 0.60
+      sun_gear_local_fault: 0.20
+      ring_gear_local_fault: 0.20
+      planet_gear_local_fault: 0.20
+    refutes: {}
+    limitations:
+      - "GMF 边带可由正常行星传递路径调制或载荷波动造成"
+      - "单独不能定位部件"
+
+  cepstral_sideband_spacing:
+    description: "倒谱中出现边带间隔对应的峰"
+    default_quality_weight: 0.60
+    # P1-1 (故障诊断分析优化.md): 倒谱只给"间距"不给"故障件" (skill does_not_prove=
+    # fault_location)。成员定位走 mapper 的 matched_spacings 分流路径 (cepstrum_analysis
+    # 把 1/quefrency 对照理论边带候选); 本静态回落 (旧证据回放/无 reference) 只支持
+    # "存在周期调制"级观察, 不再给 sun/ring/planet 无差别 0.65。
+    supports:
+      carrier_modulation_only: 0.30
+    refutes: {}
+    limitations:
+      - "倒谱峰可能来自任何频谱周期结构"
+
+  envelope_periodic_impulse:
+    description: "包络谱中存在周期性冲击峰"
+    default_quality_weight: 0.70
+    # P1-1: 本条静态权重仅为文档参考 —— mapper 对 envelope 类证据走 M1 matched_reference
+    # 分流 (map_evidence_to_hypotheses 提前返回), 静态路径不生效。旧 planet 0.90/bearing
+    # 0.85 的无差别成员偏置已删除, 成员归因由匹配到的成员唯一线决定。
+    supports:
+      lubrication_abnormality: 0.40
+    refutes: {}
+    limitations:
+      - "强依赖解调频带选择"
+      - "不能单独区分齿轮和轴承冲击"
+
+  order_envelope_periodic_impulse:
+    description: "阶次包络谱中稳定周期冲击阶次"
+    default_quality_weight: 0.80
+    supports:
+      planet_gear_local_fault: 0.95
+      planet_bearing_fault: 0.85
+    refutes: {}
+    limitations:
+      - "依赖转速/相位质量"
+      - "需要理论阶次匹配"
+
+  order_domain_peak_family:
+    description: "阶次域峰簇"
+    default_quality_weight: 0.65
+    supports:
+      sun_gear_local_fault: 0.75
+      ring_gear_local_fault: 0.55
+      carrier_modulation_only: 0.45
+    refutes: {}
+    limitations:
+      - "阶次峰簇仅说明转速相关结构"
+
+  synchronous_average_structure:
+    description: "同步平均结构或残差特征"
+    default_quality_weight: 0.65
+    supports:
+      sun_gear_local_fault: 0.70
+      ring_gear_local_fault: 0.60
+      planet_gear_local_fault: 0.65
+    refutes: {}
+    limitations:
+      - "同步参考决定解释范围"
+      - "普通轴 TSA 未必适合行星齿轮定位"
+
+  peak_theory_match:
+    description: "频/阶次峰值与理论参考匹配"
+    default_quality_weight: 0.70
+    # P1-1 (故障诊断分析优化.md): 成员定位走 mapper 的 grouped_matches 分流路径
+    # (GMF 中心线不定位成员, sideband/LFCF 参照按成员唯一线归属)。旧静态
+    # sun/ring/planet 各 0.70 —— 只要有任何匹配三个互斥成员同额得分 —— 已删除;
+    # 本静态回落仅在旧证据 (无 grouped_matches) 回放时生效。
+    supports:
+      carrier_modulation_only: 0.50
+      # 修法五-A4 (评分体系审计 §9.4): 匹配到的参考几乎总含 fc/fs 族 (几何偏差兼容),
+      # 此前 geo 从该证据得 0 分是"路由饥饿"主源之一。保守取 0.35 (< carrier 0.50)。
+      input_shaft_or_sun_geometric_deviation: 0.35
+    refutes: {}
+    limitations:
+      - "匹配阈值受 tolerance_percent 影响"
+
+  psd_peak_family:
+    description: "持久 PSD 峰簇"
+    default_quality_weight: 0.40
+    supports:
+      sun_gear_local_fault: 0.20
+      ring_gear_local_fault: 0.20
+      carrier_modulation_only: 0.25
+    refutes: {}
+    limitations:
+      - "变速条件下不能作为主证据"
+
+  harmonic_family_pattern:
+    description: "稳定的谐波族结构"
+    default_quality_weight: 0.45
+    supports:
+      carrier_modulation_only: 0.45
+      sun_gear_local_fault: 0.25
+      ring_gear_local_fault: 0.25
+      non_planetary_or_external_source: 0.20
+    refutes: {}
+    limitations:
+      - "谐波族可能来自任意稳定旋转源"
+
+  spectral_kurtosis_band:
+    description: "谱峭度选出的高峭度频带"
+    default_quality_weight: 0.55
+    # M5: SK 只是"解调选带建议", 不直接定位故障 (P4/codex). 清空直接支持;
+    # 该带诊断价值须经其 envelope 解出与构件一致的重复冲击族后才计入 (见 M1/M3).
+    supports: {}
+    refutes: {}
+    limitations:
+      - "高峭度也可能源自共振放大或离群点"
+      - "仅作解调选带候选, 不单独支持任何具体故障假设"
+
+  fast_kurtogram_band:
+    description: "Fast Kurtogram 选出的最优解调带"
+    default_quality_weight: 0.55
+    # P1-1 (故障诊断分析优化.md): 选带只说明"存在候选冲击带", 不定位任何成员 ——
+    # 旧 planet/bearing 各 0.25 的无差别支持是 planet 偏置来源之一, 已删除。
+    supports: {}
+    refutes: {}
+    limitations:
+      - "选带依赖窗长与层数,需谨慎"
+      - "仅作解调选带候选, 不单独支持任何具体故障假设"
+
+  sideband_symmetry:
+    description: "GMF 边带对称性指标"
+    default_quality_weight: 0.55
+    supports:
+      sun_gear_local_fault: 0.55
+      ring_gear_local_fault: 0.55
+      planet_gear_local_fault: 0.55
+      carrier_modulation_only: 0.35
+    refutes: {}
+    limitations:
+      - "对称性单独不能定位故障"
+
+  sideband_interval_estimate:
+    description: "边带间距估计"
+    default_quality_weight: 0.45
+    supports:
+      sun_gear_local_fault: 0.35
+      ring_gear_local_fault: 0.35
+      planet_gear_local_fault: 0.35
+      carrier_modulation_only: 0.25
+    refutes: {}
+    limitations:
+      - "估计精度受频谱分辨率限制"
+
+  squared_envelope_periodic_impulse:
+    description: "平方包络谱中周期冲击"
+    default_quality_weight: 0.70
+    # P1-1: 同 envelope_periodic_impulse —— mapper 走 M1 分流, 静态成员偏置已删除。
+    supports:
+      lubrication_abnormality: 0.30
+    refutes: {}
+    limitations:
+      - "强依赖解调带"
+
+  tsa_residual_indicator:
+    description: "TSA 残差指标(故障/局部异常分数)"
+    default_quality_weight: 0.60
+    supports:
+      sun_gear_local_fault: 0.45
+      ring_gear_local_fault: 0.35
+      planet_gear_local_fault: 0.40
+    refutes: {}
+    limitations:
+      - "受同步参考选择影响"
+
+  tsa_residual_signal:
+    description: "TSA 残差时域波形"
+    default_quality_weight: 0.55
+    supports:
+      planet_gear_local_fault: 0.35
+      planet_bearing_fault: 0.35
+      sensor_mount_looseness: 0.20
+    refutes: {}
+    limitations:
+      - "残差含噪声,需结合谱分析"
+
+  tsa_difference_signal:
+    description: "TSA 差分信号(强调局部偏差)"
+    default_quality_weight: 0.55
+    supports:
+      sun_gear_local_fault: 0.25
+      ring_gear_local_fault: 0.25
+      planet_gear_local_fault: 0.25
+    refutes: {}
+    limitations:
+      - "差分对噪声敏感"
+
+  gearmesh_synchronous_average:
+    description: "啮合同步平均结构"
+    default_quality_weight: 0.60
+    supports:
+      sun_gear_local_fault: 0.50
+      ring_gear_local_fault: 0.50
+      planet_gear_local_fault: 0.45
+    refutes: {}
+    limitations:
+      - "需要 GMF 同步参考"
+
+  impulsive_frequency_band_candidate:
+    description: "候选冲击频带"
+    default_quality_weight: 0.45
+    supports:
+      planet_gear_local_fault: 0.25
+      planet_bearing_fault: 0.25
+    refutes: {}
+    limitations:
+      - "仅是初步选带"
+
+  feature_trend:
+    description: "跨时间/跨段特征呈现持续趋势"
+    default_quality_weight: 0.55
+    supports:
+      distributed_gear_wear: 0.65
+      lubrication_abnormality: 0.30
+    refutes: {}
+    limitations:
+      - "趋势证据需要同工况、同传感器安装条件下比较"
+      - "不能单独定位具体齿轮构件"
+
+  baseline_deviation:
+    description: "相对基线出现可解释的特征偏离"
+    default_quality_weight: 0.50
+    supports:
+      distributed_gear_wear: 0.55
+      shaft_or_mechanical_modulation: 0.30
+      load_fluctuation: 0.25
+    refutes: {}
+    limitations:
+      - "基线偏离需要确认工况、载荷与传感器状态一致"
+
+  gear_condition_indicator:
+    description: "齿轮状态指标(FM4/NA4 类或简化指标)异常"
+    default_quality_weight: 0.35
+    supports:
+      distributed_gear_wear: 0.25
+      lubrication_abnormality: 0.20
+    refutes: {}
+    limitations:
+      - "状态指标异常只能说明异常程度,不能定位具体故障件"
+      - "当前实现若非 TSA 派生 FM4/NA4,只作弱证据"
+
+  physical_reference_is_usable:
+    description: "物理参照系可用"
+    default_quality_weight: 0.80
+    supports: {}
+    refutes:
+      gear_config_input_error: 0.40
+    limitations: []
+
+  reference_reliability_assessed:
+    description: "参考可靠性评估完成"
+    default_quality_weight: 0.65
+    supports:
+      gear_config_input_error: 0.70
+    refutes: {}
+    limitations: []
+
+  speed_condition_assessed:
+    description: "工况(速度变化)评估完成"
+    default_quality_weight: 0.55
+    supports:
+      load_fluctuation: 0.45
+      tach_or_speed_reference_error: 0.40
+    refutes: {}
+    limitations: []
+
+  tachometer_context_available:
+    description: "存在可用 tachometer 上下文"
+    default_quality_weight: 0.60
+    supports: {}
+    refutes:
+      tach_or_speed_reference_error: 0.30
+    limitations: []
+
+# 注意事项
+# 1. 这里的 supports/refutes 是默认权重,实际运行时会按上下文(变速/带源/段质量)进行调整。
+# 2. evidence_type 必须与 EvidenceObject.evidence_type 严格一致。
+# 3. 对具体故障部件的支持强度建议保持<=1.0,过高会导致单证据高置信。

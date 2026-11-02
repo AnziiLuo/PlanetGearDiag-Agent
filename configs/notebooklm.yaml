@@ -1,0 +1,46 @@
+# Optional remote backend. Enable only after configuring your own account.
+notebooklm:
+  consent: false
+  enabled: false
+  transport_mode: cli
+  cli:
+    command:
+    - npx
+    - notebooklm-client
+    transport: browser
+    home_dir: ~/.notebooklm
+    session_path: null
+    proxy: null
+    chrome_path: null
+    headless: true
+    timeout_seconds: 300
+    extra_env: {}
+    json_output: true
+  sidecar:
+    base_url: http://localhost:7001
+    api_key: null
+    healthcheck_path: /healthz
+  notebook_strategy:
+    mode: shared
+    shared_name: PlanetGearDiag-shared
+    shared_notebook_id: null
+    naming_pattern: PGD-{session_id}
+    auto_cleanup_days: 30
+  ingestion:
+    upload_strategy: file
+    deduplicate_by_hash: true
+    max_concurrent_uploads: 2
+    keep_local_copy: true
+  retrieval:
+    answer_segment_strategy: by_paragraph
+    max_pseudo_chunks_per_answer: 8
+    fallback_on_error: false
+    granularity_warning: true
+  cache:
+    enabled: true
+    backend: memory
+    ttl_hours: 24
+    max_entries: 1000
+  rate_limit:
+    requests_per_minute: 30
+    backoff_base_seconds: 5

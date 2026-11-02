@@ -1,0 +1,63 @@
+# 置信度校准规则配置
+# 作用：把 hypothesis_score 映射为 confidence_level,并按上下文进行 downgrade/upgrade。
+# 与代码的关系 (P2, 故障诊断分析优化.md)：confidence_levels 段的 min_score /
+# min_independent_evidence_count / max_unexplained_contradictions 由
+# confidence_calibrator._thresholds() 实际读取; calibration/upgrade 段仍为可解释文档。
+
+confidence_levels:
+  high:
+    min_score: 0.70
+    min_independent_evidence_count: 2
+    # P2: "未被解释的反证"上限 —— mapper 已解释/弱化的边不计全额;
+    # P0-3 撤掉 baseline 全局峭度反驳边后, 该判据不再被结构性封死。
+    max_unexplained_contradictions: 0
+    max_high_severity_contradictions: 0
+    required:
+      - "context_reliability_not_low"
+      - "data_quality_not_poor"
+
+  medium:
+    min_score: 0.40
+    min_independent_evidence_count: 1
+    max_high_severity_contradictions: 1
+
+  low:
+    min_score: 0.0
+
+# 校准规则:遇到相应触发条件时降级置信
+calibration:
+  if_no_tachometer_and_order_evidence_required:
+    downgrade: 1
+    reason: "缺少 tachometer,阶次域验证不可用"
+
+  if_theoretical_reference_low:
+    downgrade: 1
+    reason: "理论参照系可靠性较低"
+
+  if_data_quality_poor:
+    downgrade: 2
+    reason: "数据质量较差,所有信号证据需折扣"
+
+  if_single_evidence_only:
+    max_confidence: "low_to_medium"
+    reason: "仅凭单一证据"
+
+  if_evidence_conflict_high:
+    max_confidence: "low"
+    reason: "存在 high severity 反证"
+
+  if_band_source_unknown_for_envelope:
+    downgrade: 1
+    reason: "包络选带来源不明"
+
+# 升级规则
+upgrade:
+  if_multi_segment_repeatable_and_cross_method:
+    upgrade: 1
+    cap: "high"
+    reason: "多段重复 + 多方法互补"
+
+# 注意事项
+# 1. confidence_level 不等于故障概率,只是证据强度的离散等级。
+# 2. 单证据最多 low_to_medium,即使 score 较高。
+# 3. data_quality=poor 直接降两级。

@@ -1,0 +1,204 @@
+# configs/dsp_thresholds.yaml
+#
+# 阶段 4：DSP 阈值与默认值的单一真相。
+# ----------------------------------------------------------------------
+# 合并自阶段 3 的 4 个 yaml（dsp_defaults / peak_detection /
+# planetary_kinematics / theoretical_reference），让 dsp/* 与 skills/* 在
+# caller 未显式给参时共用同一份配置。
+#
+# 与代码的关系：
+# - ``core/config.load_dsp_thresholds_config`` 暴露读取入口；
+# - 所有阈值的默认值与原 4 个 yaml 完全一致，避免 regression；
+# - 新增 / 改值时无需改代码，重启即生效。
+
+# ============================================================
+# 频谱分析（dsp/spectral.py）
+# ============================================================
+fft:
+  window: hann                    # FFT 默认窗口
+  detrend: linear                 # 是否去趋势
+  zero_pad_to_pow2: true          # FFT 长度对齐到 2^N，加速
+  amplitude_scale: peak           # peak / rms / power_spectrum
+  max_freq_hz_default: null       # null = 截到 fs/2
+
+welch_psd:
+  window: hann
+  nperseg_ratio: 0.125            # nperseg = signal_len * ratio
+  noverlap_ratio: 0.5             # noverlap = nperseg * ratio
+  detrend: linear
+  scaling: density                # density(V^2/Hz) / spectrum(V^2)
+  min_signal_len: 1024            # 短于此长度退化到 FFT
+
+# ============================================================
+# 滤波（dsp/filters.py）
+# ============================================================
+butterworth:
+  default_order: 4
+  zero_phase: true                # 默认 sosfiltfilt（零相位）
+
+# ============================================================
+# 包络分析（dsp/envelope.py）
+# ============================================================
+envelope:
+  band_low_hz_default: 1000.0     # 默认解调频带（依赖具体齿轮箱，需 caller 覆盖）
+  band_high_hz_default: 5000.0
+  band_min_width_hz: 100.0        # 带宽过窄时退化到 fallback
+  hilbert_post_smooth: false      # 是否对 |x+jH(x)| 做后处理平滑
+
+# ============================================================
+# 阶次分析（dsp/order.py + dsp/tsa.py）
+# ============================================================
+order_analysis:
+  default_samples_per_rev: 1024   # 等角度重采样网格密度
+  interpolation: cubic            # 角度域插值方法
+  min_rev_count: 5                # 阶次谱要求最少转速周期数
+  tach_jitter_threshold_pct: 5.0  # tach_quality=good 的抖动阈值
+  tach_missing_threshold_pct: 10.0
+
+tsa:
+  min_cycle_count: 5              # cycle 数低于此值 evidence.support_strength ≤ 0.2
+  residual_harmonic_count: 6      # 残差信号去除前 N 阶谐波
+
+# ============================================================
+# 谱峭度 / Kurtogram（dsp/spectral_kurtosis.py）
+# ============================================================
+spectral_kurtosis:
+  band_count: 16                  # 全频带均匀分成 N 段算 kurtosis
+  min_band_width_hz: 50.0
+  outlier_clip_sigma: 6.0         # 计算 kurtosis 前先 clip outlier
+
+fast_kurtogram:
+  max_level: 7                    # 最深分解层数
+  level_step: 0.5                 # 分数 level（``2**0.5`` 介于 ``2**0`` 与 ``2**1``）
+
+# ============================================================
+# 倒频谱（dsp/cepstrum.py）
+# ============================================================
+cepstrum:
+  type: real                      # real / complex / power
+  min_quefrency_sec: 1.0e-3       # 倒频谱峰检测下限（去除 DC + 低 quefrency 假峰）
+  max_quefrency_ratio: 0.5        # 上限 = signal_duration * ratio
+
+# ============================================================
+# 数值安全（保留为兼容字段；阶段 2 已删除独立 numerical_safety 模块）
+# ============================================================
+numerical_safety:
+  float_eps: 1.0e-12
+  log_floor_db: -120.0            # safe_log10 的下限
+  signal_max_clip_pct: 0.999      # 防溢出 clip
+
+# ============================================================
+# 通用峰检测（dsp/peaks.py: detect_peaks）
+# ============================================================
+# 注意：``min_prominence`` / ``min_distance`` 与信号幅值与频率分辨率强相关，
+# caller 必须在 evidence.observed 中显式记录使用的参数。
+peak_detection:
+  default:
+    min_prominence: 0.0           # 与 detect_peaks 函数签名默认值一致；caller 通常显式传
+    min_prominence_pct: 1.0       # 阈值 = max(y) * pct/100（未来 wiring 时使用）
+    min_distance_bins: 5          # 相邻峰最少间隔（bins）
+    max_peak_count: 50            # 输出 top-N 峰（避免 LLM 上下文爆炸）
+    height_normalization: max     # max / rms / median
+    prominence_basis: max         # max / mean
+
+  fft_spectrum:
+    min_prominence_pct: 1.0
+    min_distance_hz: 1.0          # 频率域：最少间隔 1Hz
+    max_peak_count: 30
+    mask_dc_below_hz: 1.0         # 屏蔽 DC ~1Hz 的峰
+
+  welch_psd:
+    min_prominence_pct: 1.5
+    min_distance_hz: 2.0          # PSD 分辨率较低，间隔更大
+    max_peak_count: 30
+
+  envelope_spectrum:
+    min_prominence_pct: 2.0       # 包络谱噪声较高，阈值放大
+    min_distance_hz: 0.5
+    max_peak_count: 20
+    mask_dc_below_hz: 0.5
+
+  order_spectrum:
+    min_prominence_pct: 1.0
+    min_distance_orders: 0.05     # 阶次域：最少间隔 0.05 阶
+    max_peak_count: 30
+    mask_dc_below_order: 0.05
+
+  order_envelope_spectrum:
+    min_prominence_pct: 2.0
+    min_distance_orders: 0.05
+    max_peak_count: 20
+
+  cepstrum:
+    min_prominence_pct: 5.0       # 倒频谱信噪比低，阈值最大
+    min_distance_quefrency_sec: 1.0e-3
+    max_peak_count: 10
+
+  # 峰对齐到理论参考（dsp/peaks 与 frequency_domain skill 共用）
+  peak_to_theory_match:
+    freq_tolerance_pct: 0.5       # 基础中心频率容差；mesh sideband 会额外按边带间距限幅
+    order_tolerance_pct: 1.0
+    max_match_count: 5            # 一个峰最多关联 N 个理论参考
+    prefer_lowest_deviation: true # 多匹配时取偏差最小的
+    sideband_aware_matching: true # 显式区分 GMF 本体与 GMF±carrier 边带
+    sideband_guard_ratio: 0.45    # mesh 中心/边带匹配窗口不得超过 0.45 * 最小边带间距
+    base_center_tolerance_percent: 0.5
+    max_sideband_order_for_reference_labels: 3
+
+# ============================================================
+# 行星齿轮运动学（dsp/planetary.py）
+# ============================================================
+planetary_kinematics:
+  # 当前阶段只支持单级简单行星齿轮；compound_planetary 等会被 gear_config_validator 拒绝
+  supported_topologies:
+    - single_stage_planetary
+
+  # 速度单位归一化：内部全部用 Hz / rps
+  internal_speed_unit: hz
+
+  # rpm → Hz 的常数化系数（避免在多个文件里手写 60.0）
+  rpm_to_hz: 60.0
+
+  # GMF 谐波默认上限（calculate_mesh_frequency 的 harmonic_count 默认）
+  default_max_harmonic: 5
+
+  # GMF 由 sun-mesh 与 ring-mesh 双向计算时允许的相对误差，超过则发出 warning
+  gmf_consistency_relative_error: 1.0e-3
+
+  # Willis 方程求解时，至少需要的已知 member 速度数量
+  min_known_member_speeds: 2
+
+  # planet_spin 的符号约定（默认沿用 sun-planet 外啮合）
+  planet_spin_sign_convention: "sun_planet_external_mesh"
+
+# ============================================================
+# 理论参考（schemas/theoretical_reference_schema 与 ContextAgent 共用）
+# ============================================================
+theoretical_reference:
+  # max_harmonic 默认值，会被 routes_context.build_context 的 payload 覆盖
+  default_max_gmf_harmonic: 5
+
+  # 构造 sideband 候选时，是否生成 planet_pass_frequency（要求 planet_count 已知）
+  generate_planet_pass: true
+
+  # 阶次参考使用哪个 member 作为基准（input / sun / carrier）
+  default_order_reference_member: input
+
+  # reliability 评级阈值（gear_config + speed 双方都满足才算 high）
+  reliability_rules:
+    high: "gear_config_complete AND speed_reference_available"
+    medium: "gear_config_complete AND no_speed_reference"
+    low: "gear_config_incomplete"
+    insufficient: "neither"
+
+  # 默认假设条目：每条 reference evidence 必须显式列出，避免 over-claim
+  default_assumptions:
+    - "Single-stage simple planetary gear."
+    - "Positive speed follows input member convention."
+    - "Planet spin sign follows sun-planet external mesh convention."
+
+  # 默认 does_not_prove，evidence builder 会自动塞入
+  default_does_not_prove:
+    - "gear_fault"
+    - "specific_fault_location"
+    - "gmf_peak_observed"

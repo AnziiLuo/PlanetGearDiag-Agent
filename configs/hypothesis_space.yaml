@@ -1,0 +1,368 @@
+# 阶段四：候选故障假设空间配置
+# 作用：定义系统支持的全部假设、先验概率、必要/可选证据与混淆因素。
+# 维护方式：由领域专家维护,可在不修改代码的情况下扩充新的故障类别。
+# 注意：先验之和不强制等于 1,运行时 normalized_catalog() 会做归一化。
+# 加载入口：core.config.load_hypothesis_space_config
+
+hypotheses:
+  sun_gear_local_fault:
+    display_name: "太阳轮局部故障"
+    description: "Sun gear local tooth damage or spall."
+    category: "gear_fault"
+    prior: 0.12
+    assumptions:
+      - "gear_config_is_correct"
+      - "speed_profile_is_reliable"
+    default_missing_evidence:
+      - "GMF-related evidence"
+      - "order-domain repeatability"
+    default_alternatives:
+      - "carrier_modulation_only"
+      - "load_fluctuation"
+    required_evidence:
+      - "gmf_sideband_pattern"
+      - "sun_related_frequency_or_order_match"
+      - "repeatability_across_segments"
+    optional_evidence:
+      - "tsa_residual_indicator"
+      - "envelope_periodic_impulse"
+    confusing_factors:
+      - "carrier_modulation_only"
+      - "load_fluctuation"
+
+  ring_gear_local_fault:
+    display_name: "齿圈局部故障"
+    description: "Ring gear local tooth damage or distributed damage."
+    category: "gear_fault"
+    prior: 0.12
+    assumptions:
+      - "gear_config_is_correct"
+      - "speed_profile_is_reliable"
+    default_missing_evidence:
+      - "GMF-related evidence"
+      - "segment repeatability"
+    default_alternatives:
+      - "carrier_modulation_only"
+      - "structural_resonance"
+    required_evidence:
+      - "ring_related_modulation_or_order"
+      - "localized_or_repeating_impact"
+    optional_evidence:
+      - "synchronous_average_structure"
+    confusing_factors:
+      - "carrier_modulation_only"
+      - "structural_resonance"
+
+  planet_gear_local_fault:
+    display_name: "行星轮局部故障"
+    description: "Planet gear local defect with modulation and repetition."
+    category: "gear_fault"
+    prior: 0.12
+    assumptions:
+      - "gear_config_is_correct"
+      - "planet-pass assumptions"
+    default_missing_evidence:
+      - "planet-synchronous TSA evidence"
+      - "order-envelope repetition"
+    default_alternatives:
+      - "carrier_modulation_only"
+      - "planet_bearing_fault"
+    required_evidence:
+      - "periodic_impulsive_component_observed"
+      - "planet_related_order_or_frequency_match"
+      - "multi_segment_repeatability"
+    optional_evidence:
+      - "order_envelope_periodic_impulse"
+      - "planetary_tsa_evidence"
+    confusing_factors:
+      - "planet_bearing_fault"
+      - "carrier_modulation_only"
+      - "sensor_mount_looseness"
+
+  planet_bearing_fault:
+    display_name: "行星轴承故障"
+    description: "Planet bearing or rolling element defect."
+    category: "bearing_fault"
+    prior: 0.10
+    assumptions:
+      - "speed_profile_is_reliable"
+    default_missing_evidence:
+      - "impulsive envelope evidence"
+      - "order-envelope support"
+    default_alternatives:
+      - "planet_gear_local_fault"
+      - "structural_resonance"
+    required_evidence:
+      - "bearing_related_repetition_frequency"
+      - "impulsive_envelope_evidence"
+    confusing_factors:
+      - "planet_gear_local_fault"
+      - "structural_resonance"
+
+  carrier_modulation_only:
+    display_name: "正常行星载波调制(无局部故障)"
+    description: "Normal carrier-related modulation without localized fault."
+    category: "intermediate_observation"
+    prior: 0.08
+    assumptions:
+      - "carrier_reference_is_reliable"
+    default_missing_evidence:
+      - "carrier-frequency matching"
+      - "absence of local-fault evidence"
+    default_alternatives:
+      - "load_fluctuation"
+      - "sensor_mount_looseness"
+    required_evidence:
+      - "carrier_frequency_match"
+      - "absence_of_local_fault_evidence"
+    confusing_factors:
+      - "load_fluctuation"
+      - "sensor_mount_looseness"
+
+  load_fluctuation:
+    display_name: "载荷波动或工况变化"
+    description: "Load variation causing modulation without localized fault."
+    category: "operating_condition_issue"
+    prior: 0.08
+    assumptions:
+      - "operating_condition_changes_possible"
+    default_missing_evidence:
+      - "speed/load variation context"
+    default_alternatives:
+      - "carrier_modulation_only"
+      - "tach_or_speed_reference_error"
+    required_evidence:
+      - "nonstationarity"
+      - "sidebands_without_fault_specific_periodicity"
+    confusing_factors:
+      - "carrier_modulation_only"
+      - "tach_or_speed_reference_error"
+
+  sensor_mount_looseness:
+    display_name: "传感器安装松动"
+    description: "Sensor mounting looseness or installation artifact."
+    category: "measurement_issue"
+    prior: 0.07
+    assumptions:
+      - "sensor_installation_unknown"
+    default_missing_evidence:
+      - "non-theoretical broad-band impulsive evidence"
+    default_alternatives:
+      - "structural_resonance"
+      - "load_fluctuation"
+    required_evidence:
+      - "channel_inconsistency"
+      - "abnormal_broadband_impulse"
+      - "lack_of_repeatability"
+    confusing_factors:
+      - "structural_resonance"
+      - "load_fluctuation"
+
+  structural_resonance:
+    display_name: "结构共振或壳体模态影响"
+    description: "Structural resonance or transfer-path amplification."
+    category: "context_effect"
+    prior: 0.07
+    assumptions:
+      - "resonance_possible"
+    default_missing_evidence:
+      - "impulsive band evidence without theory match"
+    default_alternatives:
+      - "sensor_mount_looseness"
+      - "lubrication_abnormality"
+    required_evidence:
+      - "strong_resonance_band"
+      - "no_fault_frequency_match"
+    confusing_factors:
+      - "sensor_mount_looseness"
+      - "lubrication_abnormality"
+
+  lubrication_abnormality:
+    display_name: "润滑相关异常"
+    description: "Lubrication-related abnormal response."
+    category: "operating_condition_issue"
+    prior: 0.06
+    assumptions:
+      - "lubrication_state_unknown"
+    default_missing_evidence:
+      - "broad non-specific impulsive or friction evidence"
+    default_alternatives:
+      - "planet_bearing_fault"
+      - "load_fluctuation"
+    required_evidence:
+      - "broadband_impulsive_or_friction_evidence"
+    confusing_factors:
+      - "planet_bearing_fault"
+      - "load_fluctuation"
+
+  tach_or_speed_reference_error:
+    display_name: "转速参考或转速计不可靠"
+    description: "Speed reference, tachometer, or order reference is unreliable."
+    category: "measurement_issue"
+    prior: 0.06
+    assumptions:
+      - "tachometer_may_be_absent"
+    default_missing_evidence:
+      - "tach quality contradiction"
+      - "order/time-domain inconsistency"
+    default_alternatives:
+      - "gear_config_input_error"
+      - "load_fluctuation"
+    required_evidence:
+      - "tach_quality_contradiction"
+      - "order_time_domain_inconsistency"
+    confusing_factors:
+      - "gear_config_input_error"
+      - "load_fluctuation"
+
+  gear_config_input_error:
+    display_name: "齿轮配置或几何参数输入错误"
+    description: "Provided gearbox geometry or member designation is unreliable."
+    category: "measurement_issue"
+    prior: 0.06
+    assumptions:
+      - "manual_configuration_input"
+    default_missing_evidence:
+      - "reference reliability warnings"
+      - "geometry inconsistency"
+    default_alternatives:
+      - "tach_or_speed_reference_error"
+      - "non_planetary_or_external_source"
+    required_evidence:
+      - "reference_reliability_warnings"
+      - "geometry_inconsistency"
+    confusing_factors:
+      - "tach_or_speed_reference_error"
+      - "non_planetary_or_external_source"
+
+  non_planetary_or_external_source:
+    display_name: "非行星或外部激励源"
+    description: "Observed signal is dominated by non-planetary or external excitation."
+    category: "context_effect"
+    prior: 0.06
+    assumptions:
+      - "external_sources_possible"
+    default_missing_evidence:
+      - "poor theory match"
+      - "broad-band mismatch"
+    default_alternatives:
+      - "sensor_mount_looseness"
+      - "structural_resonance"
+    required_evidence:
+      - "poor_theory_match"
+      - "broadband_mismatch"
+    confusing_factors:
+      - "sensor_mount_looseness"
+      - "structural_resonance"
+
+  distributed_gear_wear:
+    display_name: "分布式齿轮磨损"
+    description: "Distributed gear wear or generalized mesh degradation without a localized spall."
+    category: "gear_fault"
+    prior: 0.05
+    assumptions:
+      - "baseline_or_trend_context_available"
+      - "operating_condition_comparable"
+    default_missing_evidence:
+      - "baseline deviation under comparable operating condition"
+      - "feature trend across time or segments"
+    default_alternatives:
+      - "load_fluctuation"
+      - "lubrication_abnormality"
+      - "carrier_modulation_only"
+    required_evidence:
+      - "baseline_deviation"
+      - "feature_trend"
+    optional_evidence:
+      - "gear_condition_indicator"
+      - "gmf_sideband_pattern"
+    confusing_factors:
+      - "load_fluctuation"
+      - "lubrication_abnormality"
+      - "sensor_mount_looseness"
+
+  shaft_or_mechanical_modulation:
+    display_name: "轴系/机械调制异常"
+    description: "Shaft, coupling, eccentricity, misalignment, or ghost-order modulation not attributable to a local tooth fault."
+    category: "mechanical_modulation"
+    prior: 0.05
+    assumptions:
+      - "shaft_order_or_speed_reference_available"
+    default_missing_evidence:
+      - "1x shaft/order modulation evidence"
+      - "cross-check against gear mesh sidebands"
+    default_alternatives:
+      - "carrier_modulation_only"
+      - "load_fluctuation"
+      - "tach_or_speed_reference_error"
+    required_evidence:
+      - "shaft_order_modulation"
+      - "baseline_deviation"
+    optional_evidence:
+      - "order_domain_peak_family"
+      - "harmonic_family_pattern"
+    confusing_factors:
+      - "carrier_modulation_only"
+      - "load_fluctuation"
+      - "tach_or_speed_reference_error"
+
+  # E7 (PoC改进建议): 太阳轮/输入轴几何偏差 —— 偏心/轴跳动/不对中/浮动太阳轮径向游动。
+  # 判别指纹: fs 及其倍频调制 + (fs−fc) 谐波族单调衰减 (强 AM 失真谐波) + 无 N_p× 增强 + 低峭度。
+  # 此前该机理只能挤进 shaft_or_mechanical_modulation (prior 0.05) 或被误标 sun_gear_local_fault。
+  input_shaft_or_sun_geometric_deviation:
+    display_name: "输入轴/太阳轮几何偏差"
+    description: "Input-shaft or sun-gear geometric deviation: eccentricity, runout, misalignment, or floating-sun radial motion producing fs-rate AM without tooth-level impacts."
+    category: "mechanical_modulation"
+    prior: 0.08
+    assumptions:
+      - "gear_config_is_correct"
+      - "speed_profile_is_reliable"
+    default_missing_evidence:
+      - "fs (sun absolute rotation) sideband family"
+      - "family shape discrimination (monotonic decay vs Np-enhanced)"
+    default_alternatives:
+      - "sun_gear_local_fault"
+      - "carrier_modulation_only"
+      - "load_fluctuation"
+    required_evidence:
+      - "fs_or_sun_rel_modulation_family"
+    optional_evidence:
+      - "envelope_periodic_impulse"
+      - "gmf_sideband_pattern"
+    confusing_factors:
+      - "sun_gear_local_fault"
+      - "carrier_modulation_only"
+
+  planet_load_sharing_inequality:
+    display_name: "行星间载荷分配不均"
+    description: "Unequal load sharing among planets (carrier pinhole position error, planet size mismatch, insufficient floating-sun compensation): breaks sequential phasing symmetry, producing I&K rule-violating sideband energy at fc spacing without member-unique fault lines or impulsive resonance bands."
+    category: "mechanical_modulation"
+    prior: 0.07
+    assumptions:
+      - "gear_config_is_correct"
+      - "planet_count_is_correct"
+    default_missing_evidence:
+      - "I&K phasing-rule violation energy ratio"
+      - "per-planet TSA amplitude dispersion"
+    default_alternatives:
+      - "carrier_modulation_only"
+      - "input_shaft_or_sun_geometric_deviation"
+      - "load_fluctuation"
+    required_evidence:
+      - "phasing_rule_violation"
+    optional_evidence:
+      - "gmf_sideband_pattern"
+      - "planetary_tsa_evidence"
+    confusing_factors:
+      - "carrier_modulation_only"
+      - "input_shaft_or_sun_geometric_deviation"
+      - "planet_gear_local_fault"
+
+# 注意事项 / Notes
+# 1. carrier_modulation_only 是中间观察假设,不是最终故障结论。
+# 2. sensor_mount_looseness/load_fluctuation/structural_resonance 均为非故障解释,必须进入假设空间。
+# 3. 修改本文件后无需重启 Python 即可被 load_hypothesis_space_config 重新加载。
+# 4. planet_load_sharing_inequality (P1-1 后续, 故障诊断分析优化.md 讨论 2026-07-14):
+#    装配/制造状态类 —— 非损伤但需监测 (加速疲劳/行星轴承磨损)。与 carrier_modulation_only
+#    构成判别对: phasing_rule_compliant → carrier, phasing_rule_violation → 本假设。
+#    不进 finalize 的良性集合 (_BENIGN_CONCLUSION_NAMES), 也不进 severity not_applicable 集合。

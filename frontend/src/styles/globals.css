@@ -1,0 +1,184 @@
+/* 字体经 fontsource 自托管 (main.tsx import), 不再走 Google Fonts CDN (P2-4). */
+
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+html,
+body,
+#root {
+  height: 100%;
+}
+
+body {
+  font-family: "Inter Tight", "MiSans", "Noto Sans SC", "Microsoft YaHei", system-ui, sans-serif;
+  font-feature-settings: "ss01", "cv11";
+  color: #1b2845;
+  background-color: #ffffff;
+  background-image:
+    radial-gradient(circle at 20% 20%, rgba(27, 40, 69, 0.02) 0, transparent 40%),
+    radial-gradient(circle at 80% 70%, rgba(217, 83, 30, 0.015) 0, transparent 45%);
+}
+
+h1,
+h2,
+h3,
+h4,
+.font-display {
+  font-family: "Fraunces", "Noto Serif SC", Georgia, "SimSun", serif;
+  font-optical-sizing: auto;
+  font-variation-settings: "opsz" 96, "SOFT" 50;
+  letter-spacing: -0.01em;
+}
+
+code,
+pre,
+.font-mono {
+  font-family: "JetBrains Mono", ui-monospace, Menlo, monospace;
+  /* 数字等宽: 分数/频率动画时数字不左右抖动 */
+  font-variant-numeric: tabular-nums;
+}
+
+.tabular-nums {
+  font-variant-numeric: tabular-nums;
+}
+
+.rule-h {
+  border-top: 1px solid #d9cfb8;
+}
+.rule-double {
+  border-top: 3px double #b5a985;
+}
+.rule-dotted {
+  border-top: 1px dotted #b5a985;
+}
+
+.prose {
+  color: #1b2845;
+  font-family: "Inter Tight", system-ui, sans-serif;
+}
+.prose code {
+  background: #ede6d3;
+  padding: 0 0.3rem;
+  border-radius: 2px;
+  font-size: 0.85em;
+  color: #1b2845;
+  font-family: "JetBrains Mono", monospace;
+}
+.prose pre {
+  background: #faf6ec;
+  border: 1px solid #d9cfb8;
+  padding: 0.6rem 0.75rem;
+  border-radius: 2px;
+  font-size: 0.82em;
+  overflow-x: auto;
+}
+.prose pre code {
+  background: transparent;
+  padding: 0;
+}
+.prose ul {
+  list-style: disc;
+  padding-left: 1.1rem;
+}
+.prose ol {
+  list-style: decimal;
+  padding-left: 1.1rem;
+}
+.prose a {
+  color: #d9531e;
+  text-decoration: underline;
+  text-underline-offset: 2px;
+}
+.prose h1,
+.prose h2,
+.prose h3 {
+  font-family: "Fraunces", Georgia, serif;
+  font-weight: 500;
+  margin: 0.6em 0 0.3em;
+  letter-spacing: -0.01em;
+}
+.prose strong {
+  color: #1b2845;
+  font-weight: 600;
+}
+
+::-webkit-scrollbar {
+  width: 8px;
+  height: 8px;
+}
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+::-webkit-scrollbar-thumb {
+  background: #d9cfb8;
+  border-radius: 999px;
+  border: 2px solid transparent;
+  background-clip: content-box;
+}
+::-webkit-scrollbar-thumb:hover {
+  background: #b5a985;
+  background-clip: content-box;
+}
+
+@keyframes planet-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+.gear-spin {
+  animation: planet-spin 48s linear infinite;
+  transform-origin: 50% 50%;
+}
+
+/* 判别闸: top-2 分差过近时候选假设面板的琥珀脉冲 */
+@keyframes gate-pulse {
+  0%,
+  100% {
+    outline-color: rgba(184, 134, 11, 0.9);
+  }
+  50% {
+    outline-color: rgba(184, 134, 11, 0.25);
+  }
+}
+.gate-on {
+  outline: 2px solid rgba(184, 134, 11, 0.9);
+  outline-offset: 2px;
+  animation: gate-pulse 1.8s ease infinite;
+}
+
+/* agent 行动指示: 橙色脉冲 (action chip / 进度光标) */
+@keyframes pulse-agent {
+  0%,
+  100% {
+    box-shadow: 0 0 0 0 rgba(217, 83, 30, 0.25);
+  }
+  50% {
+    box-shadow: 0 0 0 5px rgba(217, 83, 30, 0);
+  }
+}
+.pulse-agent {
+  animation: pulse-agent 1.6s ease infinite;
+}
+
+/* 下一步 B: 分数条变化时的一次性白光衰减 (React key 重建触发) */
+@keyframes bar-bump {
+  from {
+    opacity: 0.55;
+  }
+  to {
+    opacity: 0;
+  }
+}
+.bar-bump {
+  animation: bar-bump 700ms ease forwards;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .gear-spin,
+  .gate-on,
+  .pulse-agent,
+  .bar-bump {
+    animation: none !important;
+  }
+}

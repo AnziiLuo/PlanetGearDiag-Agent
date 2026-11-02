@@ -1,0 +1,43 @@
+# Local settings and credentials
+.env
+.env.*
+!.env.example
+.claude/
+.agents/
+.codex/
+
+# Python environments and generated metadata
+.venv*/
+venv/
+.toolchain/
+.setup-tmp/
+__pycache__/
+*.py[cod]
+*.egg-info/
+.pytest_cache/
+.pytest_stage1.lock
+.coverage
+htmlcov/
+build/
+dist/
+
+# Private signals and runtime state
+*.db*
+*.sqlite*
+*.mat
+*.log
+object_store/
+/artifacts/*
+!/artifacts/representative/
+logs/
+.test-runtime/
+
+# Frontend output
+node_modules/
+*.tsbuildinfo
+
+# Editor and OS files
+.idea/
+.vscode/
+.DS_Store
+Thumbs.db

@@ -1,0 +1,44 @@
+claim_policy:
+  # P2 (故障诊断分析优化.md): 匹配经归一化 (去空格/全角空格/大小写),
+  # "100 % 确定" / "Definitely Confirmed" 等插入变体同样命中。
+  forbidden_phrases:
+    - "100% 确定"
+    - "必然"
+    - "完全证明"
+    - "已确诊"
+    - "一定是"
+    - "无疑是"
+    - "毫无疑问"
+    - "肯定是"
+    - "absolutely"
+    - "definitely confirmed"
+    - "beyond doubt"
+    - "conclusively proven"
+
+  high_risk_recommendation_keywords:
+    - "停机"
+    - "更换"
+    - "维修工单"
+    - "降载"
+    - "shutdown"
+    - "replace"
+
+  knowledge_claim_types:
+    - "knowledge_claim"
+    - "limitation_claim"
+    - "recommendation_claim"
+    - "final_conclusion_claim"
+
+  evidence_required_claim_types:
+    - "evidence_claim"
+    - "hypothesis_claim"
+    - "confidence_claim"
+    - "final_conclusion_claim"
+
+  confidence_to_phrase_zh:
+    very_low: "证据很弱，不能支持该假设"
+    low: "证据较弱，仅作为可能性提示"
+    low_to_medium: "存在一定支持，但不足以形成明确判断"
+    medium: "证据中等，支持该候选解释，但仍需复核"
+    medium_to_high: "证据较强，但仍需结合现场复核"
+    high: "多源证据一致，具有较高支持度"

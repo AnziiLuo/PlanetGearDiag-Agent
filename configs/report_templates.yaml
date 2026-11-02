@@ -1,0 +1,62 @@
+templates:
+  default_diagnosis_report:
+    display_name: "完整诊断报告"
+    sections:
+      - executive_summary
+      - task_and_data
+      - asset_and_context
+      - data_quality
+      - theoretical_reference
+      - analysis_process
+      - reasoning_timeline
+      - key_evidence
+      - hypothesis_assessment
+      # 方案 B (故障可解释性证据链.md): 按假设纵切的证据链矩阵, <details> 折叠分组。
+      - hypothesis_evidence_matrix
+      - critique_and_alternatives
+      - knowledge_grounding
+      - conclusion
+      - recommendations
+      - limitations
+
+  short_summary_report:
+    display_name: "简短摘要报告"
+    sections:
+      - executive_summary
+      - key_evidence
+      - conclusion
+      - recommendations
+      - limitations
+
+  expert_review_report:
+    display_name: "专家复核报告"
+    sections:
+      - task_and_data
+      - key_evidence
+      - hypothesis_assessment
+      - hypothesis_evidence_matrix
+      - critique_and_alternatives
+      - limitations
+      - appendix_tool_trace
+
+  maintenance_support_report:
+    display_name: "维护支持报告"
+    sections:
+      - executive_summary
+      - asset_and_context
+      - key_evidence
+      - conclusion
+      - recommendations
+      - limitations
+
+  research_appendix_report:
+    display_name: "研究附录报告"
+    sections:
+      - task_and_data
+      - analysis_process
+      - key_evidence
+      - knowledge_grounding
+      - appendix_tool_trace
+      - appendix_peak_tables
+      - appendix_artifacts
+      - appendix_citations

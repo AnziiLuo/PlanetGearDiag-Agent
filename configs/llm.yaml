@@ -1,0 +1,74 @@
+default_provider: mock
+providers:
+  mock:
+    type: mock
+    enabled: true
+  openai:
+    type: openai
+    enabled: false
+    model: gpt-4.1-mini
+    temperature: 0.0
+    max_tokens: 4096
+  anthropic:
+    type: anthropic
+    enabled: false
+    model: claude-opus-4-7
+    temperature: 0.0
+    max_tokens: 4096
+  deepseek:
+    type: deepseek
+    enabled: false
+    model: deepseek-flash
+    temperature: 0.0
+    max_tokens: 4096
+  local:
+    type: local
+    enabled: false
+    model: local-model
+    temperature: 0.0
+    max_tokens: 4096
+  acpx:
+    type: acpx
+    enabled: false
+    temperature: 0.0
+    max_tokens: 4096
+  claude:
+    type: claude
+    enabled: false
+    model: claude-code-config
+    temperature: 0.0
+    max_tokens: 4096
+  codex:
+    type: codex
+    enabled: false
+    model: gpt-5.5
+    temperature: 0.0
+    max_tokens: 4096
+llm_usage:
+  leader_agent:
+    provider: default
+    temperature: 0.0
+  planner_agent:
+    provider: default
+    temperature: 0.0
+  tool_selection_agent:
+    provider: default
+    temperature: 0.0
+  parameter_agent:
+    provider: default
+    temperature: 0.0
+  stop_evaluator:
+    provider: default
+    temperature: 0.0
+  human_gate_agent:
+    provider: default
+    temperature: 0.0
+structured_output:
+  strict_json: true
+  max_retries: 2
+  allow_json_repair: true
+  fail_on_unparseable: false
+  repair_strategies:
+  - strip_code_fence
+  - extract_outer_braces
+  - remove_trailing_commas

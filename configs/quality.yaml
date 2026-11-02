@@ -1,0 +1,76 @@
+# 数据质量阈值与默认值
+# ----------------------------------------------------------------------
+# 阶段 2 引入；阶段 4 PR 4.3 真接通：dsp/quality.py + dsp/stationarity.py +
+# dsp/speed.py 的所有硬编码阈值改为从本文件读取。
+#
+# 默认值与当前代码行为完全一致，避免改 yaml 加载链路引入 regression。
+# 改 yaml 的字段并重启即生效。
+
+quality:
+  sampling:
+    # 采样率 vs 目标频率的安全系数：nyquist > max_target * factor 才算够
+    safety_factor: 1.2
+    # 计算低频边带分辨率时，要求 duration_sec >= factor / f_min
+    min_sideband_resolution_factor: 5
+    # 阶段 2 简化版：duration_sec >= min_duration_sec 且 sampling_rate_hz > 0 才视为足够
+    min_duration_sec: 1.0
+
+  missing_value:
+    # NaN/Inf 比例分档：
+    #   missing_ratio == 0   → good
+    #   < fair_threshold     → fair
+    #   >= fair_threshold    → poor（与 ``configs/quality.yaml.missing_value.max_missing_ratio``
+    #                          原字段同义；阶段 4 重命名为 ``fair_threshold`` 避免歧义）
+    fair_threshold: 0.01
+    # （遗留字段，保留以兼容老调用方 YAML diff）
+    max_missing_ratio: 0.01
+
+  saturation:
+    # |x| >= max_abs * near_max_pct 视为 clipping 候选（compute_saturation_metrics）
+    near_max_pct: 0.999
+    # clipping_ratio > 该阈值 → saturation_flag=True
+    clipping_ratio_threshold: 0.01
+    # flatline_ratio > 该阈值 → saturation_flag=True
+    flatline_ratio_threshold: 0.5
+    # 相邻样本差小于 edge_tolerance → 计入 flatline
+    edge_tolerance: 1.0e-12
+    # （遗留字段，保留以兼容历史 yaml diff；不被代码读取）
+    flat_run_min_samples: 20
+
+  stationarity:
+    # 滑窗长度（秒）
+    window_sec: 1.0
+    overlap: 0.5
+    # rms_variation_score 阈值：< stationary_threshold → stationary，
+    # < quasi_stationary_threshold → quasi_stationary，否则 non_stationary
+    stationary_threshold: 0.1
+    quasi_stationary_threshold: 0.3
+    # 推荐分析域：每档对应一组域名
+    stationary_domains:
+      - frequency_domain
+      - envelope_domain
+    quasi_stationary_domains:
+      - frequency_domain
+      - envelope_domain
+    non_stationary_domains:
+      - time_frequency_domain
+      - order_domain
+
+  speed_variation:
+    # 转速变化比阈值：std/mean < threshold → constant_or_low_variation，否则 variable_speed
+    constant_threshold_ratio: 0.05
+    # 转速变化百分比（前端展示用；与 constant_threshold_ratio 对应 5%）
+    constant_threshold_percent: 1.0
+    low_variation_threshold_percent: 5.0
+
+  segment:
+    # 默认分段长度与重叠
+    segment_sec: 5.0
+    overlap: 0.0
+    # 分段质量评分权重，必须加和 ≤ 1.0
+    weights:
+      saturation: 0.35
+      missing: 0.25
+      nonstationarity: 0.20
+      drift: 0.10
+      speed_variation: 0.10

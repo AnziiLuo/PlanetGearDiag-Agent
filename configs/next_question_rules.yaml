@@ -1,0 +1,90 @@
+# 阶段四：下一步诊断问题生成规则
+# 作用：根据 hypothesis 缺失证据和当前评分,生成最有信息增益的下一步问题。
+# 与代码的关系：next_question_generator 与 next_best_action_recommender 读取本文件。
+
+# 每个故障假设缺失某类证据时,优先建议的下一步动作。
+question_templates:
+  order_domain_verification:
+    text: "包络/PSD 中的周期峰是否在阶次域中仍然稳定?"
+    triggered_when_missing:
+      - "order-domain verification"
+      - "planet-related order/frequency match"
+      - "order_envelope_periodic_impulse"
+    suggested_skills:
+      - "tach_preprocessor"
+      - "angular_resampler"
+      - "order_envelope_spectrum"
+    expected_information_gain: 0.82
+
+  multi_segment_repeatability:
+    text: "证据是否在多个分段中稳定重复出现?"
+    triggered_when_missing:
+      - "multi-segment repeatability"
+      - "repeatability_across_segments"
+      - "segment repeatability"
+    suggested_skills:
+      - "repeat_analysis_on_other_segments"
+      - "segment_consistency_check"
+    expected_information_gain: 0.65
+
+  envelope_band_check:
+    text: "包络谱所选解调带是否可靠(spectral kurtosis / fast kurtogram)?"
+    triggered_when_missing:
+      - "band_source_unknown"
+      - "impulsive envelope evidence"
+    suggested_skills:
+      - "spectral_kurtosis"
+      - "fast_kurtogram"
+      - "envelope_spectrum"
+    expected_information_gain: 0.55
+
+  tsa_verification:
+    text: "同步平均(TSA)是否能强化局部冲击证据?"
+    triggered_when_missing:
+      - "planet-synchronous TSA evidence"
+      - "tsa_residual_indicator"
+    suggested_skills:
+      - "time_synchronous_average"
+      - "planetary_tsa"
+    expected_information_gain: 0.60
+
+  bearing_geometry_check:
+    text: "是否存在轴承理论频率参考?"
+    triggered_when_missing:
+      - "bearing_related_repetition_frequency"
+      - "bearing_geometry"
+    suggested_skills:
+      - "bearing_frequency_calculator"
+    expected_information_gain: 0.55
+
+  context_completion:
+    text: "数据上下文(转速/工况/通道)是否完整?"
+    triggered_when_missing:
+      - "tachometer_or_phase"
+      - "operating_condition"
+    suggested_skills:
+      - "tachometer_quality_check"
+      - "speed_variation_check"
+    expected_information_gain: 0.45
+
+  alternative_cause_check:
+    text: "是否检查过替代原因(载荷波动 / 共振 / 传感器松动)?"
+    triggered_when_missing:
+      - "alternative bearing cause checked"
+      - "channel_consistency"
+    suggested_skills:
+      - "channel_consistency_check"
+      - "stationarity_check"
+    expected_information_gain: 0.40
+
+# 优先级评分公式(伪)：priority = hypothesis_score * importance * feasibility - cost_penalty
+priority_weights:
+  hypothesis_score: 1.0
+  missing_evidence_importance: 1.0
+  skill_feasibility: 0.8
+  ambiguity_reduction: 0.7
+  cost_penalty: 0.2
+
+# 注意事项
+# 1. 每个问题对应多个 suggested_skills;具体调度交给 PlannerAgent / ToolSelector。
+# 2. 下一步问题应聚焦"减少不确定性",而非简单地"再跑一个 FFT"。

@@ -1,0 +1,25 @@
+# 日志配置
+# ----------------------------------------------------------------------
+# 阶段 1 的日志原则：
+#   1) 不记录原始信号数组；
+#   2) 不记录 API key / .env 中的敏感字段；
+#   3) ToolCall 的 input/output 可以记录，但大数组只记 artifact_uri。
+# `core/logging.py` 在启动时读取本文件并把 LOG_LEVEL 与 .env 合并使用。
+
+logging:
+  # 默认级别，被 .env 中 LOG_LEVEL 覆盖
+  default_level: "INFO"
+
+  # 子 logger 级别（可以为某些模块单独提高/降低）
+  loggers:
+    sqlalchemy.engine: "WARNING"
+    uvicorn.access: "INFO"
+    httpx: "WARNING"
+
+  # 日志格式 —— 阶段 1 使用纯文本以便在 Streamlit Cloud / 终端阅读
+  format: "%(asctime)s [%(levelname)s] %(name)s: %(message)s"
+  datefmt: "%Y-%m-%d %H:%M:%S"
+
+  # 是否同时输出到文件（阶段 1 默认仅 stdout）
+  to_file: false
+  file_path: "./logs/app.log"

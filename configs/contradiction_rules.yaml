@@ -1,0 +1,84 @@
+# 反证规则配置
+# 作用：定义 contradiction_detector 用到的规则触发条件、严重程度和文案。
+# 与代码的关系：当前 contradiction_detector.py 内置了三类规则,可以以本文件为配置基础进行扩充。
+
+contradictions:
+  missing_mesh_family_support:
+    description: "齿轮局部故障假设缺少 mesh/order/envelope/TSA 家族支持"
+    condition:
+      hypothesis_in: ["sun_gear_local_fault", "ring_gear_local_fault", "planet_gear_local_fault"]
+      min_score: 0.40
+      missing_evidence_family:
+        - "gmf_sideband_pattern"
+        - "peak_theory_match"
+        - "order_domain_peak_family"
+        - "order_envelope_periodic_impulse"
+        - "synchronous_average_structure"
+    severity: "medium"
+    message: "Gear-specific hypothesis lacks mesh/order/envelope/TSA support."
+
+  variable_speed_fft_dependency:
+    description: "变速条件下使用 FFT/PSD 作为主要支持"
+    condition:
+      hypothesis_in: ["sun_gear_local_fault", "ring_gear_local_fault"]
+      speed_condition: "variable"
+      primary_evidence_type:
+        - "psd_peak_family"
+    severity: "medium"
+    message: "Variable-speed condition weakens FFT-only support for a gear-specific conclusion."
+
+  reference_unreliable:
+    description: "在低可靠性参考下高置信定位具体齿轮故障"
+    condition:
+      hypothesis_in: ["sun_gear_local_fault", "ring_gear_local_fault", "planet_gear_local_fault"]
+      reference_reliability_in: ["low", "insufficient"]
+      min_score: 0.40
+    severity: "high"
+    message: "Gear-specific conclusion relies on low-reliability physical reference."
+
+  high_confidence_fault_from_single_evidence:
+    description: "单证据 high confidence 故障结论"
+    condition:
+      evidence_count_lt: 2
+      target_confidence_ge: "high"
+    severity: "high"
+    message: "单一证据不足以给出高置信具体故障结论。"
+
+  envelope_without_band_basis:
+    description: "包络谱缺少可靠选带依据"
+    condition:
+      evidence_type: "envelope_periodic_impulse"
+      band_source_in: ["default", "unknown"]
+    severity: "medium"
+    message: "包络谱缺少可靠选带依据,证据置信度应降低。"
+
+  gmf_sideband_localization_overclaim:
+    description: "仅凭 GMF 边带过度定位具体故障部件"
+    condition:
+      evidence_type: "gmf_sideband_pattern"
+      conclusion_contains_specific_component_fault: true
+    severity: "high"
+    message: "GMF 边带不能单独定位具体故障部件。"
+
+  envelope_lacks_theoretical_match:
+    description: "包络峰存在但未匹配理论边带/啮合参照"
+    condition:
+      hypothesis_in: ["sun_gear_local_fault", "ring_gear_local_fault", "planet_gear_local_fault"]
+      evidence_type_in: ["envelope_periodic_impulse", "squared_envelope_periodic_impulse"]
+      matched_reference_count_eq: 0
+      min_score: 0.40
+    severity: "medium"
+    message: "包络峰未匹配理论参照,弱化局部齿轮故障结论。"
+
+  single_domain_local_fault_support:
+    description: "局部齿轮故障缺少跨域佐证"
+    condition:
+      hypothesis_in: ["sun_gear_local_fault", "ring_gear_local_fault", "planet_gear_local_fault"]
+      support_domain_count_lt: 2
+      min_score: 0.55
+    severity: "medium"
+    message: "局部齿轮故障需要 envelope/order/TSA/GMF 等跨域佐证。"
+
+# 注意事项
+# 1. 阶段 4 的反证检测优先 deterministic;LLM Critic 仅作为补充。
+# 2. 触发的反证记录会写入 ContradictionRepository 并影响 confidence calibration。

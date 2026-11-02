@@ -1,0 +1,66 @@
+app:
+  name: PlanetGearDiag-Agent
+  env: dev
+  host: 127.0.0.1
+  port: 8000
+
+storage:
+  object_store_root: ./object_store
+  artifact_root: ./artifacts
+
+skills:
+  default_timeout_sec: 60
+
+ids:
+  asset_prefix: ASSET
+  signal_prefix: SIG
+  session_prefix: DS
+  tool_call_prefix: TC
+  evidence_prefix: EV
+  reference_prefix: REF
+  quality_report_prefix: QR
+  segment_prefix: SEG
+  tachometer_prefix: TACH
+  analysis_result_prefix: AR
+  peak_table_prefix: PK
+  artifact_prefix: ART
+  hypothesis_prefix: HYP
+  edge_prefix: EDGE
+  contradiction_prefix: CONTR
+  agent_run_prefix: AGR
+  agent_step_prefix: ASTEP
+  agent_message_prefix: AMSG
+  tool_decision_prefix: TDEC
+  parameter_plan_prefix: PPLAN
+  validation_record_prefix: VREC
+  human_gate_prefix: HGATE
+  document_prefix: DOC
+  chunk_prefix: CHUNK
+  knowledge_card_prefix: CARD
+  embedding_prefix: EMB
+  retrieval_query_prefix: RQ
+  retrieval_result_prefix: RR
+  rag_claim_prefix: RAGC
+  citation_prefix: CIT
+  claim_verification_prefix: VER
+  rag_step_prefix: RSTEP
+  report_prefix: REPORT
+  report_section_prefix: RSEC
+  report_claim_prefix: RCLAIM
+  report_validation_prefix: RVAL
+  report_validation_issue_prefix: RISSUE
+  report_export_prefix: REXP
+  review_prefix: REV
+  review_comment_prefix: RCMT
+  report_audit_prefix: RAUD
+  benchmark_dataset_prefix: GBSET
+  benchmark_task_prefix: GBTASK
+  expert_trajectory_prefix: EXPT
+  evaluation_run_prefix: EVAL
+  task_metric_result_prefix: TMETRIC
+  aggregate_metric_result_prefix: AMETRIC
+  baseline_result_prefix: BLRES
+  ablation_result_prefix: ABLRES
+  error_case_prefix: ERR
+  expert_annotation_prefix: ANNOT
+  leaderboard_entry_prefix: LBE

@@ -1,0 +1,46 @@
+rag:
+  enabled: true
+  backend:
+    type: local
+  default_top_k: 8
+  rerank_top_k: 5
+  max_context_chunks: 5
+  min_relevance_score: 0.45
+  min_applicability_score: 0.5
+  require_citation_for_report_claim: true
+storage:
+  vector_store: in_memory
+  keyword_index: local_bm25
+  document_store: postgres
+  object_store: local
+retrieval_modes:
+  method_applicability:
+    use_cards: true
+    use_chunks: true
+    use_cases: false
+    top_k: 8
+  failure_feature:
+    use_cards: true
+    use_chunks: true
+    use_cases: true
+    top_k: 10
+  formula:
+    use_formula_cards: true
+    use_chunks: false
+    top_k: 5
+  limitation:
+    use_cards: true
+    use_chunks: true
+    top_k: 8
+  citation_grounding:
+    use_chunks: true
+    use_cards: true
+    top_k: 10
+  evidence_interpretation:
+    use_cards: true
+    use_chunks: true
+    top_k: 8
+  case_similarity:
+    use_cases: true
+    use_chunks: false
+    top_k: 5
