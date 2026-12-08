@@ -8,7 +8,13 @@ from pathlib import Path
 
 import pytest
 
-_TEST_STORAGE = tempfile.TemporaryDirectory(prefix="planetgear-tests-", ignore_cleanup_errors=True)
+_SCRATCH_ROOT = Path(__file__).resolve().parents[1] / ".test-runtime"
+_SCRATCH_ROOT.mkdir(exist_ok=True)
+os.environ["TMP"] = os.environ["TEMP"] = str(_SCRATCH_ROOT)
+tempfile.tempdir = str(_SCRATCH_ROOT)
+_TEST_STORAGE = tempfile.TemporaryDirectory(
+    prefix="planetgear-tests-", dir=_SCRATCH_ROOT, ignore_cleanup_errors=True
+)
 _TEST_ROOT = Path(_TEST_STORAGE.name)
 os.environ["DATABASE_URL"] = f"sqlite:///{(_TEST_ROOT / 'test.db').as_posix()}"
 os.environ["ARTIFACT_ROOT"] = str(_TEST_ROOT / "artifacts")

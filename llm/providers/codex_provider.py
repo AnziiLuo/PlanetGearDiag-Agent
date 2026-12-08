@@ -20,11 +20,7 @@ def _env_flag(name: str, default: bool) -> bool:
 class CodexProvider(LLMProvider):
     """Use the locally authenticated Codex CLI directly.
 
-    The previous implementation routed through ``acpx codex exec``, which in
-    turn spawned ``npx @zed-industries/codex-acp``.  That extra ACP layer added
-    a long cold start and another failure surface.  Native ``codex exec``
-    already supports stdin prompts, JSONL events, ephemeral sessions, usage
-    reporting and a read-only sandbox, so no wrapper is needed.
+    Prompts are passed through stdin to the native CLI.
     """
 
     name = "codex"

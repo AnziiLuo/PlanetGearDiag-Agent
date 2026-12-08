@@ -14,7 +14,7 @@ class LLMToolCall(BaseModel):
     """原生 tool-use 输出 (llm_provider修改方案 第 1 步)。
 
     支持 tools 的 provider (anthropic) 在模型返回 tool_use block 时填充本结构;
-    不支持的 provider (acpx/codex/deepseek/mock/local) 恒为 None, 调用方回落
+    不支持的 provider (claude/codex/deepseek/mock/local) 恒为 None, 调用方回落
     raw_text + parse_react 路径。
     """
 

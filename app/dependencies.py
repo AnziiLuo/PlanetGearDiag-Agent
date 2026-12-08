@@ -1,15 +1,4 @@
-"""FastAPI 依赖注入入口（阶段 1 起的全局工厂）。
-
-这里集中管理两个进程级单例：
-
-1. ``get_skill_registry()`` —— 把所有阶段的 skill 注册到一个 ``SkillRegistry`` 中；
-   阶段 1 只用 ``SignalProfileSkill`` + ``FileMetadataCheckSkill``，但其余阶段的
-   skill 也在这里挂上以便统一查询；
-2. ``get_object_store()`` —— 默认 ``LocalObjectStore``，从 ``Settings`` 读取根路径。
-
-另外导出三个 FastAPI 依赖函数：``db_dep`` / ``registry_dep`` / ``store_dep``，
-所有路由通过 ``Depends(...)`` 注入它们，**不要**在路由里直接 ``new`` 这些对象。
-"""
+"""Shared FastAPI dependencies for the skill registry, object store and database."""
 from __future__ import annotations
 
 from functools import lru_cache

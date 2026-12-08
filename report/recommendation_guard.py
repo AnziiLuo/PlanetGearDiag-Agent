@@ -31,7 +31,7 @@ class RecommendationGuard:
         text = claim.claim_text or ""
         # claim_text high-risk keywords always escalate to level3, even if a
         # preset recommendation_level is lower. This closes a gap where a user
-        # editing claim_text via PATCH /api/report-claims/{id} could otherwise
+        # editing claim_text could otherwise
         # bypass the HumanReview gate by leaving an old level1/level2 preset.
         if any(k in text for k in self.high_risk_keywords):
             return "level3_maintenance"

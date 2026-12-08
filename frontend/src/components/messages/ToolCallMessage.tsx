@@ -24,6 +24,7 @@ import type { AgentMessage } from "@/api/types";
 import { EvidenceChip } from "./EvidenceChip";
 import { summarizeObserved } from "./observedSummary";
 import { useLanguage } from "@/i18n";
+import { formatHypothesisLabel } from "@/lib/hypothesisLabels";
 
 const ACTION_META: Record<
   string,
@@ -70,18 +71,48 @@ const ACTION_META: Record<
 
 function statusBadge(status?: string | null) {
   if (!status) return null;
-  const isError = status === "error" || status === "validation_error";
-  const isOk = status === "ok";
-  const cls = isError
-    ? "border-flag text-flag"
-    : isOk
-      ? "border-ink text-ink"
-      : "border-rule text-ink-400";
+  const norm = status.toLowerCase();
+  const isValidation =
+    norm === "validation_error" ||
+    norm === "prerequisite_missing" ||
+    norm === "rejected";
+  const isError = norm === "error" || norm === "failed" || norm === "llm_error";
+  const isOk = norm === "ok" || norm === "passed";
+  const cls = isValidation
+    ? "border-warn/55 bg-warn/[0.09] text-warn font-medium"
+    : isError
+      ? "border-danger/50 bg-danger/[0.08] text-danger font-medium"
+      : isOk
+        ? "border-ok/45 bg-ok/[0.06] text-ok"
+        : "border-rule-strong bg-paper-deep text-ink-600";
   return (
     <span
-      className={`border ${cls} px-1.5 py-0.5 font-mono text-[10px] tracking-caps uppercase`}
+      className={`border ${cls} px-1.5 py-0.5 font-mono text-[10px] tracking-caps uppercase shrink-0`}
     >
       {status}
+    </span>
+  );
+}
+
+function deltaChip(deltaRaw: unknown) {
+  const num =
+    typeof deltaRaw === "number"
+      ? deltaRaw
+      : typeof deltaRaw === "string"
+        ? Number(deltaRaw)
+        : NaN;
+  if (!Number.isFinite(num)) return null;
+  const positive = num >= 0;
+  const formatted = `${positive ? "+" : ""}${Number(num.toFixed(3))}`;
+  return (
+    <span
+      className={`border px-1.5 py-0.5 font-mono text-[10px] tabular-nums shrink-0 ${
+        positive
+          ? "border-ok/40 bg-ok/[0.07] text-ok"
+          : "border-danger/40 bg-danger/[0.07] text-danger"
+      }`}
+    >
+      Δ{formatted}
     </span>
   );
 }
@@ -101,32 +132,47 @@ export function ToolCallMessage({ message }: Props) {
     accent: "bg-ink-300",
   };
   const args = parsed.action?.args ?? {};
-  const argsPreview = formatArgsPreview(actionName, args);
+  const argsPreview = formatArgsPreview(actionName, args, language);
+  const hypDelta =
+    actionName === "update_hypothesis" ? deltaChip(args.delta) : null;
   // 下一步 A: step 0 = 确定性核心链, teal 标注 (与 PhaseBand 斜纹同语义)
   const isCoreChain = step_index === 0;
+  const obsNorm = (parsed.observation_status ?? "").toLowerCase();
+  const statusAccent =
+    obsNorm === "validation_error" || obsNorm === "prerequisite_missing" || obsNorm === "rejected"
+      ? "bg-warn"
+      : obsNorm === "error" || obsNorm === "failed"
+        ? "bg-danger"
+        : isCoreChain
+          ? "bg-flag"
+          : meta.accent;
   const compact = parsed.observation_compact ?? null;
   const evidences = compact?.evidences ?? [];
 
   return (
     <CollapsibleCard
-      accentClass={isCoreChain ? "bg-flag" : meta.accent}
+      accentClass={statusAccent}
       badge={<EntryNumber n={step_index ?? 0} />}
       title={
-        <span className="flex items-center gap-2">
+        <span className="flex items-center gap-2 min-w-0">
           {isCoreChain && (
-            <span className="font-mono text-[9px] tracking-caps uppercase px-1.5 py-px border border-flag/30 bg-flag/10 text-flag whitespace-nowrap">
+            <span className="font-mono text-[9px] tracking-caps uppercase px-1.5 py-px border border-flag/30 bg-flag/10 text-flag whitespace-nowrap shrink-0">
               CORE CHAIN
             </span>
           )}
-          <span className="text-ink-600">{meta.icon}</span>
-          <span className="font-mono text-[11px] tracking-entry text-ink">
+          <span className="text-ink-600 shrink-0">{meta.icon}</span>
+          <span className="font-mono text-[11px] tracking-entry text-ink shrink-0">
             {meta.label}
           </span>
           {argsPreview && (
-            <span className="text-ink-400 truncate font-mono text-[11px]">
+            <span
+              className="text-ink-600 truncate text-[11.5px] font-mono"
+              title={typeof args.name === "string" ? args.name : argsPreview}
+            >
               {argsPreview}
             </span>
           )}
+          {hypDelta}
           {statusBadge(parsed.observation_status)}
         </span>
       }
@@ -205,6 +251,7 @@ export function ToolCallMessage({ message }: Props) {
 function formatArgsPreview(
   actionName: string,
   args: Record<string, unknown>,
+  language: "zh" | "en",
 ): string {
   switch (actionName) {
     case "call_skill":
@@ -218,9 +265,12 @@ function formatArgsPreview(
       return t.length > 80 ? t.slice(0, 80) + "…" : t;
     }
     case "update_hypothesis": {
-      const name = args.name ?? "";
-      const delta = args.delta;
-      return delta != null ? `${name} (Δ${delta})` : String(name);
+      const rawName = String(args.name ?? args.hypothesis ?? "");
+      return rawName ? formatHypothesisLabel(rawName, language, { compact: true }) : "";
+    }
+    case "assess_confidence": {
+      const rawName = String(args.hypothesis ?? args.name ?? "");
+      return rawName ? formatHypothesisLabel(rawName, language, { compact: true }) : "";
     }
     default:
       return "";

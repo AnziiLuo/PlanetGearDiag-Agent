@@ -35,4 +35,4 @@ NotebookLM 适配器默认关闭。若需要使用，配置自己的 CLI、账�
 
 ## 数据库
 
-全新本地数据库使用 `python -m scripts.init_db`。迁移命令为 `python -m scripts.init_db --use-alembic`；当前迁移包含旧表，严格结构对齐尚未完成。不要将现有业务数据库复制到公开仓库。
+全新本地数据库使用 `python -m scripts.init_db`，统一通过 `Base.metadata.create_all(bind=engine)` 建表，并调用 `ensure_report_language_column(engine)` 为已有任务补充语言字段。该兼容升级保留原有数据；其他字段变更需按实际模型设计升级。不要将现有业务数据库复制到公开仓库。

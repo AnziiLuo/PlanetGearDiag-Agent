@@ -307,7 +307,7 @@ def test_recommendation_high_risk_keyword_overrides_preset_level1():
     """A user-edited claim_text containing high-risk keywords (e.g. 立即停机)
     must escalate to level3_maintenance even if the preset
     recommendation_level is level1_analysis. This guards the
-    PATCH /api/report-claims/{id} edit path."""
+    validation of edited report claims."""
     from report.recommendation_guard import RecommendationGuard
 
     guard = RecommendationGuard()

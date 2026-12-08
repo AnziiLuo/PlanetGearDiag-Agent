@@ -14,8 +14,7 @@
     --session-info DS_xxx     显示该 session 的 asset/signal/reference 摘要
     --build-context DS_xxx    手工跑 ContextAgent.build_context_reference (步骤 1)
 
-设计意图: 替代 inline `python -c "..."` 调 SignalAgent.run_skill, 让 CLAUDE.md
-里的范例命令更简洁. 不引入新的业务逻辑, 只是 thin wrapper.
+CLI commands delegate to SignalAgent and the shared diagnostic repositories.
 """
 from __future__ import annotations
 

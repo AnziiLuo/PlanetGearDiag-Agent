@@ -1,6 +1,6 @@
 """Phase 3 集成测试: 验证 agentic_controller 的 run_critic 与 assess_confidence 工具.
 
-不跑真实 LLM (provider_name='mock'), 不调 NotebookLM. 只直接调 _tool_run_critic /
+不跑真实 LLM (provider_name='mock'), 不调外部服务. 只直接调 _tool_run_critic /
 _tool_assess_confidence, 验证返回结构和与 deterministic 模块的接口契约.
 """
 from __future__ import annotations

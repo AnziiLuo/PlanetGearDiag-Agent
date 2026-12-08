@@ -1,113 +1,162 @@
-# PlanetGearDiag-Agent
+<div align="center">
 
-**English** | [简体中文](README.zh-CN.md)
+# ⚙️ PlanetGearDiag-Agent
 
-**An evidence-state-guided LLM agent for planetary gear fault investigation.** The agent organizes successive signal analyses, revisits numerical evidence, and revises competing diagnostic hypotheses while retaining the basis and limitations of its conclusions.
+**An Evidence-State-Guided LLM Agent for Planetary Gear Fault Investigation**
 
-[Workbench preview](#workbench-preview) · [Method and architecture](#method-and-architecture) · [Read the reports](#representative-investigations) · [Quick start](#installation-and-startup) · [Research scope](#scope-and-reproducibility-of-the-current-release)
+*Move beyond black-box fault labels and naive tool-calling: conduct traceable, multi-step vibration investigations with governed signal-processing execution, on-demand spectrum reinspection, and calibrated diagnostic uncertainty.*
 
-## Why investigate through evidence?
+[![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
+[![Python 3.11+](https://img.shields.io/badge/Python-3.11%2B-3776AB.svg)](pyproject.toml)
+[![Backend: FastAPI](https://img.shields.io/badge/Backend-FastAPI-009688.svg)](app/main.py)
+[![Workbench: React + Vite](https://img.shields.io/badge/Workbench-React%20%2B%20TS-61DAFB.svg)](frontend/)
+[![Language](https://img.shields.io/badge/UI%20%26%20Report-English%20%7C%20中文-orange.svg)](#workbench-preview)
 
-Planetary gearbox vibration combines multiple meshing sources, changing transmission paths, and modulation from geometry and load sharing. A measured component can match more than one theoretical frequency. A fault label alone therefore leaves important questions unanswered: which observations support it, which alternatives remain plausible, and what examination could distinguish them?
+[**🔍 Read Real Reports**](#representative-investigations) · [**🖥️ Workbench**](#workbench-preview) · [**🧠 Method & Architecture**](#method-and-architecture) · [**🗺️ Code Guide**](#from-paper-to-code) · [**⚡ Quick Start**](#installation-and-startup) · [**简体中文**](README.zh-CN.md)
 
-This project treats diagnosis as a sequential investigation. Numerical tools compute observations; the LLM proposes examinations and interprets their results; a controller checks execution conditions and maintains evidence and hypothesis records. The resulting trail connects requested actions, actual settings, returned results, interpretation updates, and report statements.
+</div>
 
-## Workbench preview
+---
 
-Choose Chinese or English before starting an investigation. The selected language applies to the interface, new LLM analysis records, and the report, and remains fixed for that run. Existing records retain their original text. Click any screenshot to view it at full resolution.
+## 💡 Why Evidence-State-Guided Investigation?
 
-**Follow an investigation in English.** The workbench brings together signal configuration, the sequence of analytical actions, candidate hypotheses, and measured spectra.
+Planetary gearbox vibration superposes multiple simultaneous gear meshes, time-varying transmission paths, and amplitude/frequency modulations from load sharing and manufacturing geometry. **A single measured spectral peak can plausibly match multiple physical mechanisms.** Outputting a bare fault label leaves the most critical engineering questions unanswered: *Which observations actually support this conclusion? Which competing explanations remain viable? What targeted check should come next?*
 
-[![English workbench with analytical actions, candidate hypotheses, and spectrum observations](docs/images/English%20Page.png)](docs/images/English%20Page.png)
+**PlanetGearDiag-Agent** formulates fault diagnosis as a **governed sequential investigation** rather than single-pass classification or free-form chat:
 
-**Inspect the analysis behind an action.** Expanded entries show the LLM's recorded interpretation of observations and its rationale for subsequent examinations, alongside access to action arguments and execution status.
+| Dimension | Black-Box Classifiers | Naive Tool-Calling LLM Agents | **PlanetGearDiag-Agent (Ours)** |
+| :--- | :--- | :--- | :--- |
+| **Decision Context** | Fixed input tensor; no intermediate reasoning trail | Appends raw tool logs into growing chat history; prone to drift and double-counting | **Evidence-state blackboard**: frozen baseline snapshot + method-aware digest + on-demand numerical lookup without duplicate scoring |
+| **Tool Execution** | Static preprocessing pipeline | Unchecked LLM parameters (e.g., violating sampling limits or running order analysis without speed reference) | **Governed execution gateway**: resolves parameters from gear kinematics & signal metadata and enforces method prerequisites |
+| **Failure & Missing Data** | Hard crash or silent degradation | Often misinterprets failed or empty tool calls as *"fault is absent"* | **Explicit execution feedback**: prerequisite rejections, missing phase data, and partial multiband runs guide alternative analytical paths |
+| **Conclusions & Uncertainty** | Single overconfident class score | Uncalibrated prose prone to confirmation bias | **Decoupled support, confidence, and severity** + source-anchored revisions + finalization critic requiring retained alternatives |
 
-[![English analysis details expanded within the investigation record](docs/images/English%20detail%20Page.png)](docs/images/English%20detail%20Page.png)
+---
 
-For complete report examples, see [Representative investigations](#representative-investigations).
+<a id="representative-investigations"></a>
 
-## Method and architecture
+## 🔍 Representative Investigations (No Setup Required)
+
+Explore **12 self-contained HTML diagnostic reports** (6 original Chinese runs and 6 faithful English translations preserving every historical decision, parameter check, error, and audit state) from physical sun-gear-fault test conditions (**S18** at 1800 rpm and **S12** at 1200 rpm).
+
+> **How to view:** Every report in [`artifacts/representative/`](artifacts/representative/) embeds its spectrum figures directly. Download any `.html` file and open it in your browser—no local server or environment setup needed.
+
+| Condition | Model | Key Investigation Highlight | Self-Contained Reports |
+| :--- | :--- | :--- | :--- |
+| **S18 · 1800 rpm** | **GPT 6** | 🏆 **Recommended walkthrough**: End-to-end loop from multiband envelope analysis to truncated-summary detection and targeted numerical reinspection | [English](artifacts/representative/sun1800rpm_codex6.0_en.html) · [中文](artifacts/representative/sun1800rpm_codex6.0.html) |
+| **S18 · 1800 rpm** | **GPT 5.5** | 🔄 **Prerequisite adaptation**: How the agent pivots to alternative demodulation checks when higher-order methods lack phase/tachometer prerequisites | [English](artifacts/representative/sun1800rpm_codex5.5_en.html) · [中文](artifacts/representative/sun1800rpm_codex5.5.html) |
+| **S18 · 1800 rpm** | **Opus 4.8** | 🎯 **Focused mechanism discrimination**: Compact hypothesis comparison and targeted sideband verification | [English](artifacts/representative/sun1800rpm_opus4.8_en.html) · [中文](artifacts/representative/sun1800rpm_opus4.8.html) |
+| **S18 · 1800 rpm** | **DeepSeek 4.1 Flash** | 📚 **Retrieval-guided weak-feature check**: Knowledge-assisted revision and inspection of low-amplitude spectral components | [English](artifacts/representative/sun1800rpm_ds4.1f_en.html) · [中文](artifacts/representative/sun1800rpm_ds4.1f.html) |
+| **S12 · 1200 rpm** | **GPT 6** | 🔬 **Close-frequency discrimination**: High-resolution numerical verification separating nearby theoretical fault frequencies | [English](artifacts/representative/sun1200rpm_codex6_en.html) · [中文](artifacts/representative/sun1200rpm_codex6.html) |
+| **S12 · 1200 rpm** | **DeepSeek 4.1 Flash** | ⚠️ **Failure-mode transparency**: Exposes how misreading method outputs affects hypothesis updates—and why traceable evidence trails matter | [English](artifacts/representative/sun1200rpm_ds4.1f_en.html) · [中文](artifacts/representative/sun1200rpm_ds4.1f.html) |
+
+*Note: Physical test-rig condition labels do not guarantee unique fault localization from a single vibration channel. English `_en.html` files are translations of historical runs rather than new LLM executions; embedded plot labels retain their original language.*
+
+---
+
+<a id="workbench-preview"></a>
+
+## 🖥️ Interactive Bilingual Workbench
+
+Select **English** or **中文** before launching an investigation. That single choice locks the UI, live LLM diagnostic rationale, knowledge queries, and final report language for the entire run while keeping identical numerical tools and scoring rules. *(Click either screenshot for full resolution.)*
+
+| Investigation Overview & Live Spectra | Expanded Action Rationale & Parameter Trace |
+| :---: | :---: |
+| [![English workbench overview](docs/images/English%20Page.png)](docs/images/English%20Page.png) | [![Expanded action analysis details](docs/images/English%20detail%20Page.png)](docs/images/English%20detail%20Page.png) |
+| *Configure gear geometry & signals, stream analytical actions, track competing hypotheses, and inspect spectra.* | *Audit the LLM's recorded interpretation, next-step rationale, resolved execution parameters, and validation status.* |
+
+---
+
+<a id="method-and-architecture"></a>
+
+## 🧠 Method and Architecture
 
 [![Diagnostic framework: initialization, investigation loop, and finalization pathways](docs/images/diagnostic-framework.png)](docs/images/diagnostic-framework.png)
 
-*Diagnostic framework: deterministic initialization establishes baseline evidence; successive decisions connect context construction, governed execution, evidence updates, and finalization checks. Click the figure for the full-resolution image.*
+*Deterministic initialization establishes baseline signal quality and kinematic references; iterative decisions connect evidence-state context construction, governed tool execution, hypothesis revision, and finalization checks.*
 
-### 1. Construct decisions from the evidence state
+1. **Evidence-State Context Construction**\
+   Each step assembles a frozen initialization snapshot, compacted action history, and a freshly rebuilt digest of active evidence, competing hypotheses, and remaining budget. Method-aware summaries prevent raw arrays from flooding the context window, while read-only **evidence lookup** and **targeted spectrum inspection** recover exact numerical details on demand—without counting repeated inspection as a new measurement.
+2. **Governed Execution & Prerequisite Feedback**\
+   The LLM proposes an analytical skill and optional settings; the controller resolves frequencies, bands, and segments against gear geometry and sampling metadata, checking method prerequisites prior to execution. Rejected calls, missing tachometer/phase references, and partial multiband results return structured feedback—never false negative fault evidence.
+3. **Bounded Hypothesis Revision & Audited Finalization**\
+   Observations map to both supporting and contradicting hypotheses. Deterministic fingerprinting caps duplicate or redundant modulation contributions, while LLM adjustments are bounded and anchored to specific evidence IDs. **Support scores**, **confidence**, and **severity** remain distinct quantities, and finalization checks can enforce qualified conclusions, retained alternatives, and follow-up recommendations before accepting a run.
 
-Each decision receives a frozen initialization snapshot, accumulated investigation history, and a rebuilt digest of current evidence, hypotheses, and remaining budget. Method-aware summaries keep the input compact. Evidence lookup and targeted spectrum inspection provide access to stored numerical detail when a summary is incomplete. Inspecting the same record does not create an independent measurement.
+👉 Dive deeper in the [**Illustrated Method Guide**](docs/method.md) ([简体中文](docs/method.zh-CN.md)) and [**Architecture & Extension Guide (Chinese)**](docs/architecture.md).
 
-### 2. Turn analytical intentions into checked executions
+---
 
-The LLM selects an examination and may provide explicit settings. The controller resolves parameters from signal metadata and physical references, checks method prerequisites, and records the actual invocation. Rejection, missing phase data, execution errors, and partially successful multiband analyses remain visible as feedback for the next decision. A failed examination is not evidence that a fault is absent.
+<a id="from-paper-to-code"></a>
 
-### 3. Revise hypotheses and retain uncertainty
+## 🗺️ From Paper to Code (Core Reading Guide)
 
-Evidence is linked to supporting and contradicting hypotheses. Deterministic aggregation limits duplicate contributions; bounded, source-anchored interpretation adjustments record LLM revisions. Support scores, confidence, and severity are separate quantities. Finalization checks can require qualified conclusions, retained alternatives, and follow-up examinations. Generating a report alone does not establish accepted finalization.
+The repository combines a concise **research core** with a full-stack **interactive workbench and persistence layer**. If you are reviewing or extending the diagnostic method itself, start with the five core modules in the top table:
 
-The [illustrated method guide](docs/method.md) explains these mechanisms in more detail. The [implementation guide (Chinese)](docs/architecture.md) covers persistence and tool extension.
+### 🎯 Core Method Modules (Start Here)
 
-## Representative investigations
+| Paper Mechanism | Primary Entry Points | Role |
+| :--- | :--- | :--- |
+| **Investigation Loop & Finalization** | [`agents/agentic_controller.py`](agents/agentic_controller.py), [`agents/agentic_runtime.py`](agents/agentic_runtime.py) | Sequential decision loop, action dispatch, budget control, and finalization gate |
+| **Evidence State & Context Digest** | [`blackboard/`](blackboard/), [`agents/_blackboard_summary.py`](agents/_blackboard_summary.py) | Diagnostic blackboard, evidence graph, reasoning state, and compact prompt summaries |
+| **Governed Parameter Resolution** | [`parameterization/`](parameterization/), [`agents/parameter_agent.py`](agents/parameter_agent.py) | Kinematic/sampling-aware band, order, spectral, and TSA parameter builders & guards |
+| **DSP Algorithms & Diagnostic Skills** | [`dsp/`](dsp/), [`skills/`](skills/), [`agents/signal_agent.py`](agents/signal_agent.py) | Willis kinematics, quality checks, PSD/cepstrum, kurtogram/envelope, order tracking, TSA |
+| **Hypothesis Scoring & Critic** | [`reasoning/`](reasoning/), [`agents/hypothesis_agent.py`](agents/hypothesis_agent.py), [`agents/critic_agent.py`](agents/critic_agent.py) | Evidence-to-hypothesis mapping, duplicate-aware aggregation, contradiction & confidence calibration |
 
-**Start with GPT 6 / S18** for a recorded investigation from decision input to report generation. Compare the four S18 investigations on the same signal, then inspect two S12 examples of numerical verification and interpretation limits.
+### 🏗️ Supporting Platform Modules
 
-| Condition | Model | What to inspect | Reports |
-|---|---|---|---|
-| S18 · 1800 rpm | GPT 6 | Runtime walkthrough and numerical reinspection | [English](artifacts/representative/sun1800rpm_codex6.0_en.html) · [中文](artifacts/representative/sun1800rpm_codex6.0.html) |
-| S18 · 1800 rpm | GPT 5.5 | Analytical expansion and adaptation to missing prerequisites | [English](artifacts/representative/sun1800rpm_codex5.5_en.html) · [中文](artifacts/representative/sun1800rpm_codex5.5.html) |
-| S18 · 1800 rpm | Opus 4.8 | Focused mechanism checks and hypothesis comparison | [English](artifacts/representative/sun1800rpm_opus4.8_en.html) · [中文](artifacts/representative/sun1800rpm_opus4.8.html) |
-| S18 · 1800 rpm | DeepSeek 4.1 Flash | Retrieval-guided revision and weak-feature inspection | [English](artifacts/representative/sun1800rpm_ds4.1f_en.html) · [中文](artifacts/representative/sun1800rpm_ds4.1f.html) |
-| S12 · 1200 rpm | GPT 6 | Numerical discrimination of nearby frequency components | [English](artifacts/representative/sun1200rpm_codex6_en.html) · [中文](artifacts/representative/sun1200rpm_codex6.html) |
-| S12 · 1200 rpm | DeepSeek 4.1 Flash | Misuse of method outputs and its effect on hypothesis updates | [English](artifacts/representative/sun1200rpm_ds4.1f_en.html) · [中文](artifacts/representative/sun1200rpm_ds4.1f.html) |
+| Subsystem | Directories | Role |
+| :--- | :--- | :--- |
+| **Domain RAG & Citations** | [`rag/`](rag/) | Formula/case/method chunking, local hybrid retrieval, optional NotebookLM backend, knowledge cards and citations |
+| **Traceable Report Pipeline** | [`report/`](report/), [`agents/report_agent.py`](agents/report_agent.py) | Claim-evidence linking, faithfulness & confidence wording guards, bilingual Jinja2 HTML/MD/DOCX/PDF export |
+| **API, Storage & Workbench** | [`app/`](app/), [`schemas/`](schemas/), [`db/`](db/), [`data/`](data/), [`frontend/`](frontend/) | FastAPI REST/SSE server, Pydantic contracts, SQLite/SQLAlchemy repositories, React/TS UI |
 
-All 12 reports are stored directly in [artifacts/representative/](artifacts/representative/). Files ending in `_en.html` are English translations; the corresponding files without `_en` are Chinese originals.
+---
 
-S18 and S12 are sun-gear-fault test conditions. This collection contains **six Chinese originals and six English translations**. The translations preserve historical decisions, errors, uncertainty, and review states; they are not new diagnostic runs. Original plot text retains its source language. A physical condition label does not guarantee unique localization from one vibration channel.
+<a id="installation-and-startup"></a>
 
-No application setup is needed to read the reports. If your repository viewer shows HTML source, download the desired HTML file from `artifacts/representative/` and open it in a browser. Images are embedded; web fonts and MathJax may require network access.
+## ⚡ Quick Start
 
-## From architecture to code
+**Requirements:** Python `3.11+` and Node.js (supporting Vite 5). Run all backend commands from the repository root.
 
-The React/TypeScript/Vite workbench calls the FastAPI backend. Session records, tools, and report generation share persistent identifiers so that observations can be traced back to their sources.
-
-| Responsibility | Implementation entry points |
-|---|---|
-| Investigation loop, action dispatch, and finalization | [agents/agentic_controller.py](agents/agentic_controller.py), [agents/agentic_runtime.py](agents/agentic_runtime.py) |
-| Diagnostic state and compact evidence context | [blackboard/](blackboard/), [agents/_blackboard_summary.py](agents/_blackboard_summary.py) |
-| Parameter resolution and execution constraints | [agents/parameter_agent.py](agents/parameter_agent.py), [parameterization/](parameterization/) |
-| Callable analysis tools and numerical algorithms | [skills/](skills/), [agents/signal_agent.py](agents/signal_agent.py), [dsp/](dsp/) |
-| Evidence attribution, support aggregation, and confidence | [reasoning/](reasoning/), [agents/hypothesis_agent.py](agents/hypothesis_agent.py), [agents/critic_agent.py](agents/critic_agent.py) |
-| Knowledge retrieval and citation records | [rag/](rag/) |
-| Report construction, validation, and export | [agents/report_agent.py](agents/report_agent.py), [report/](report/) |
-| API, schemas, persistence, and workbench | [app/](app/), [schemas/](schemas/), [db/](db/), [frontend/](frontend/) |
-
-Available tools include signal-quality checks, spectra, resonance-band selection, envelope analysis, peak and sideband inspection, order analysis, and synchronous averaging. Applicability depends on the available signal, speed, and phase references. Reports can be exported as Markdown, HTML, or JSON; PDF and DOCX require optional dependencies.
-
-## Installation and startup
-
-Python 3.11+ is required. The frontend requires a Node.js environment that can run Vite 5. Run commands from this repository's root directory.
-
-**Start an existing installation on Windows:**
+### 1. One-Time Environment Setup
 
 ```powershell
-.\.venv\Scripts\python.exe scripts\run_api.py --llm-backend deepseek
-```
-
-This is the project's direct startup script. It loads `.env` from the repository root. Select `mock`, `claude`, `codex`, `anthropic`, or `deepseek` with `--llm-backend`; the default is `mock`. For DeepSeek, configure your own `DEEPSEEK_API_KEY` in `.env` first. On Linux/macOS, use `.venv/bin/python scripts/run_api.py --llm-backend deepseek`.
-
-**Set up a new checkout once on Windows:**
-
-```powershell
+# Windows (PowerShell)
 python -m venv .venv
 .\.venv\Scripts\python.exe -m pip install -e ".[dev]"
 Copy-Item .env.example .env
 .\.venv\Scripts\python.exe -m scripts.init_db
 ```
 
-The first command creates the virtual environment; installation, `.env` creation, and database initialization are setup steps, not commands to repeat each time you start the server. If `.env` already exists, keep your current settings rather than copying the example over it. On Linux/macOS, create the environment with `python3 -m venv .venv`, use `.venv/bin/python` for the Python commands, and copy the example with `cp .env.example .env` only when needed. `python -m scripts.run_api --llm-backend deepseek` is also supported when the correct virtual environment is active.
+```bash
+# Linux / macOS
+python3 -m venv .venv
+.venv/bin/python -m pip install -e ".[dev]"
+cp -n .env.example .env
+.venv/bin/python -m scripts.init_db
+```
 
-The backend listens at `http://127.0.0.1:8000` by default. API documentation is available at `/docs`, and the health endpoint is `/api/health`.
+### 2. Try Immediately Without API Keys (Synthetic Signal & Tool CLI)
 
-Start the frontend in another terminal:
+Generate a synthetic planetary-gearbox demo signal and inspect registered DSP skills using the offline `mock` backend:
+
+```powershell
+.\.venv\Scripts\python.exe -m scripts.ingest_demo_signal
+.\.venv\Scripts\python.exe -m scripts.skill_cli --list
+```
+
+*(Note: The `mock` provider verifies connectivity and signal-processing pipelines without API credentials; configure a real LLM backend below for actual automated diagnosis.)*
+
+### 3. Launch Backend & Interactive Workbench
+
+Configure your model credential in `.env` (for example `DEEPSEEK_API_KEY=...`), then start the FastAPI server (`http://127.0.0.1:8000`, Swagger docs at `/docs`):
+
+```powershell
+# Supported --llm-backend options: mock | deepseek | anthropic | claude | codex
+.\.venv\Scripts\python.exe scripts\run_api.py --llm-backend deepseek
+```
+
+Start the frontend workbench in a second terminal and open `http://localhost:5173`:
 
 ```powershell
 cd frontend
@@ -115,71 +164,54 @@ npm ci
 npm run dev
 ```
 
-Open `http://localhost:5173`. The development server forwards `/api` requests to local port 8000. Alternatively, run `npm run build`, then restart the backend to serve the built frontend from the backend's root URL.
+*(Alternatively, run `npm run build` in `frontend/` and restart the backend to serve the compiled UI directly from `http://127.0.0.1:8000`.)*
 
-This setup is intended for running a source checkout. Keep the root `configs/` and `alembic/` directories and the frontend source, and start the application from the repository root. Installing the Python wheel alone is not a complete deployment.
+<details>
+<summary><b>⚙️ Advanced Configuration: Providers, Bilingual API, Logging, Optional Exports & Tests</b></summary>
 
-Full LLM request and response logging is enabled by default with `LLM_LOG_DISABLE=0` in `.env`. The server prints `LLM_CALL_START`, role-labelled `prompt[...]` blocks, and `response`; failed calls retain their prompts and produce `LLM_CALL_ERROR`. Logs also go to `logs/llm_calls.log` and each diagnostic run's `artifacts/<session_id>/agent_runs/<run_id>/backend.log`. Set the flag to `1` to disable full request logging, and restart the backend after changing it.
+- **Model Providers & RAG:** See [`docs/configuration.md`](docs/configuration.md) (Chinese) for Anthropic, Claude CLI, Codex CLI, and local / NotebookLM RAG settings. Keep `configs/` and `frontend/` intact when running from a source checkout.
+- **Bilingual Run Contract (`report_language`):** Starting a run via UI or `POST /api/agentic-runs` with `"report_language": "en"` or `"zh"` (default `"zh"`) fixes the interface, LLM public reasoning/findings, knowledge queries, and report language for that task. Direct `POST /api/reports/generate` calls continue to use `language`. To upgrade an older local SQLite database with the language column while preserving data, re-run `python -m scripts.init_db`.
+- **Full LLM Call Logging:** Enabled by default (`LLM_LOG_DISABLE=0` in `.env`), writing structured `LLM_CALL_START` / `prompt[...]` / `response` / `LLM_CALL_ERROR` entries to console, `logs/llm_calls.log`, and per-run `artifacts/<session_id>/agent_runs/<run_id>/backend.log`. Set `LLM_LOG_DISABLE=1` and restart to disable.
+- **Optional DOCX & PDF Dependencies:** Install `.[documents]` for PDF/DOCX ingestion and DOCX export; install `.[pdf]` plus WeasyPrint system libraries for PDF export. When optional renderers are unavailable, export services record warnings and fall back—always inspect `warnings` on export responses.
+- **Validation & Test Suites:**
+  ```powershell
+  # Backend isolated test suite (uses temporary DB & storage, never touches .env DB)
+  .\.venv\Scripts\python.exe -m pytest
 
-## Demo and model configuration
+  # Frontend unit tests & production type-checked build
+  cd frontend
+  npm test
+  npm run build
+  ```
+  To register new diagnostic skills, see [`docs/architecture.md`](docs/architecture.md) and [`docs/skills.md`](docs/skills.md).
 
-### Interface and diagnostic language
+</details>
 
-Before starting a diagnostic task, select **诊断语言 / Diagnostic language: 中文 or English** in the left sidebar. This single choice controls the interface, the LLM's public diagnostic explanations and findings, and the report for new tasks. The browser remembers your preference. Each task's language is stored on the backend and is fixed once the task starts. Reopening or refreshing a task restores its saved language.
+---
 
-English tasks ask the LLM to write explanations, findings, hypothesis-update reasons, final reasoning, and knowledge queries in English from the start. The report's reasoning timeline preserves these recorded explanations. Fixed interface and evidence descriptions use local dictionaries; report narrative rewriting uses the selected language with a deterministic fallback. Asset names, user input, source quotations, old records, and existing images retain their source language. Both languages use the same numerical tools, scoring rules, and evidence-ID protocol. Independent LLM runs can still choose different investigative paths.
+<a id="scope-and-reproducibility-of-the-current-release"></a>
 
-Generated HTML keeps its original language. Changing the preference for a new task does not rewrite earlier reports. In older tasks, `report_language=en` meant only that the report was requested in English; their original diagnostic records may remain Chinese. The representative English HTML files linked above are translations of historical exports. They are distinct from new English-language diagnostic runs. The application does not translate uploaded HTML or historical records.
+## 🧭 Research Scope, Reproducibility & Known Limitations
 
-API clients can set `"report_language": "en"` or `"zh"` in `POST /api/agentic-runs`; the default is Chinese. The existing field name is retained for API compatibility and now controls the output language throughout a new run. Direct calls to `POST /api/reports/generate` continue to use the existing `language` field.
+This release pairs the complete software framework with historical investigation records across four LLM configurations and five shared operating conditions from the companion study:
 
-For an older local database, run `.\.venv\Scripts\python.exe -m scripts.init_db` to add the language field, defaulting existing tasks to Chinese while preserving tasks and reports. Deployments managed with Alembic should run `.\.venv\Scripts\python.exe -m scripts.init_db --use-alembic` (or use the equivalent virtual-environment Python on Linux/macOS).
+- **Operational support indices, not calibrated probabilities:** Method diversity or repeated analyses of the same recording do not constitute statistically independent measurements.
+- **Report generation ≠ accepted finalization:** Runs that exhaust their budget or encounter unrecovered errors may still export a report without passing finalization checks; prose caveats do not automatically correct the underlying hypothesis state.
+- **Single-channel observability boundaries:** Localized defects, manufacturing deviations, and transmission-path modulations can coexist or mask one another. Always interpret outputs alongside signal quality, operating speed/load, and domain-expert review.
+- **What is included in this repository:** Full source code, synthetic demo generator, automated tests, and 12 representative report snapshots. Raw experimental recordings, private knowledge bases, the manuscript text, and exhaustive runtime logs are not bundled.
+- **Known technical caveats:**
+  - Two symmetry-audit hypothesis-scoring bias tests remain marked `xfail` as documented research baselines.
+  - Self-contained HTML reports load web fonts and MathJax over the network; typography and formula rendering degrade gracefully offline.
 
-### Synthetic signal and models
+---
 
-Create a synthetic signal and demo asset without downloading real experimental data:
+<a id="current-release-and-related-publication"></a>
 
-```powershell
-python -m scripts.ingest_demo_signal
-python -m scripts.skill_cli --list
-```
+## 📄 Publication & License
 
-The default configuration uses the `mock` provider and local RAG. You can start the service and test signal-processing tools without model credentials. The mock provider supports connectivity and development tests; it does not produce meaningful automated diagnostic conclusions. Configure your own provider for actual automated diagnosis; the DeepSeek startup command is shown above.
+**Evidence State Guided LLM Agent for Planetary Gear Fault Diagnosis**\
+*Shunan Luo, Wanqiang Liu, Yinbo Wang, He Dai, and Xinhua Long*
 
-For Claude, Codex CLI, and other provider settings, see the [configuration guide (Chinese)](docs/configuration.md). Model names are configured by the user. Third-party models and remote knowledge services may incur charges.
+The current release and bundled representative reports accompany the study *Evidence State Guided LLM Agent for Planetary Gear Fault Diagnosis*. Framework and mechanism diagrams in `docs/images/` are adapted from the companion study for web presentation. Formal publication metadata and a persistent DOI/link will be added upon publication.
 
-## Development and validation
-
-```powershell
-python -m pytest
-```
-
-Tests create isolated databases and storage in temporary directories and do not use the application database configured in `.env`. In `frontend/`, run `npm test` to check task-start parameters and `npm run build` for type checking and a production build. To add tools, see the [architecture guide (Chinese)](docs/architecture.md) and [skill reference (Chinese)](docs/skills.md).
-
-## Scope and reproducibility of the current release
-
-The current release includes selected investigation records from four model configurations and five shared conditions, with one original run for each pair in the associated study. These records expose limitations in evidence interpretation and hypothesis updates. They do not establish a universal model ranking or diagnostic accuracy benchmark; task wording, historical context, and some initialization outcomes differ.
-
-- **Support scores are operational indices, not calibrated probabilities.** Method diversity and repeated analyses of one signal do not establish independent measurements.
-- **Tool success and report generation are distinct from diagnostic acceptance.** A run can exhaust its budget or stop after failure without accepted finalization. Acknowledging a limitation in prose does not guarantee that the hypothesis state has been corrected.
-- **Single-channel observability limits attribution.** Local faults, geometric deviations, and transmission-path modulation may coexist or mask one another. Interpret conclusions with signal quality, operating conditions, and expert review.
-- **The release provides code and selected report snapshots.** Raw experimental signals, private knowledge bases, the manuscript itself, and complete runtime records are not included. The synthetic demo exercises the software workflow; it does not reproduce the paper's experimental signals or conclusions.
-
-## Current limitations
-
-- Historical migrations and the current ORM schema still differ; the strict alignment test is marked `xfail`. Fresh local environments use `create_all` by default. Review migration scripts before upgrading an existing deployment.
-- Two known hypothesis-scoring biases remain in the symmetry audit; their tests retain `xfail` markers.
-- Install `.[documents]` for PDF/DOCX ingestion and DOCX export. Install `.[pdf]` and configure WeasyPrint's system dependencies for PDF export. If optional dependencies are missing or rendering fails, the current renderers return warnings and may write text or HTML under the requested file extension. Callers must inspect the export record's `warnings`.
-- HTML reports use external resources for web fonts and MathJax. Fonts and formula rendering may degrade offline.
-- Interpret diagnostic conclusions alongside actual operating conditions, signal quality, and expert review.
-
-## Current release and related publication
-
-**Evidence State Guided LLM Agent for Planetary Gear Fault Diagnosis**  
-Shunan Luo, Wanqiang Liu, Yinbo Wang, He Dai, and Xinhua Long.
-
-The current release and the selected historical reports correspond to the study *Evidence State Guided LLM Agent for Planetary Gear Fault Diagnosis* (manuscript version V51). The framework and method figures in this documentation are adapted from that version for web display. This repository may continue to develop beyond the version described in the manuscript; publication metadata and a persistent paper link will be added when available.
-
-## License
-
-This project uses the [MIT License](LICENSE). Third-party dependencies retain their own licenses. The repository includes selected diagnostic report snapshots, but does not include raw experimental data, private knowledge bases, manuscripts, or complete execution records.
+Released under the [**MIT License**](LICENSE). Third-party packages remain subject to their respective licenses.

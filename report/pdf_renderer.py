@@ -12,8 +12,7 @@ class PDFRenderer:
     """PDF renderer with graceful fallback.
 
     Tries WeasyPrint first; if unavailable falls back to a plain HTML file with
-    a `.pdf` extension and reports a warning. Stage 7 plan calls this out as
-    acceptable for the initial implementation.
+    a `.pdf` extension and reports a warning.
     """
 
     def __init__(self, html_renderer: HTMLRenderer | None = None) -> None:

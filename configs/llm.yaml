@@ -27,11 +27,6 @@ providers:
     model: local-model
     temperature: 0.0
     max_tokens: 4096
-  acpx:
-    type: acpx
-    enabled: false
-    temperature: 0.0
-    max_tokens: 4096
   claude:
     type: claude
     enabled: false

@@ -1,13 +1,4 @@
-"""启动 FastAPI 服务的便捷脚本（阶段 1）。
-
-阶段 1 的开发环境通常用 SQLite + 本地 object store，所以这个脚本只是把 uvicorn
-的常用参数固定下来，避免每次手敲。生产部署请用 systemd / docker / supervisor。
-
-用法::
-
-    python scripts/run_api.py             # 等价于 uvicorn app.main:app --reload
-    python scripts/run_api.py --port 9000 # 临时换端口
-"""
+"""Run the local diagnostic API; use --help for provider and server options."""
 from __future__ import annotations
 
 import argparse
@@ -28,8 +19,7 @@ if str(ROOT) not in sys.path:
 # ============================================================================
 # Native Codex CLI provider defaults.
 #
-# CodexProvider 直接运行 ``codex exec - --json --ephemeral``，不经过 acpx /
-# codex-acp。prompt 走 stdin，默认 read-only sandbox，并忽略 repo rules，避免把
+# CodexProvider 直接运行 ``codex exec - --json --ephemeral``。prompt 走 stdin，默认 read-only sandbox，并忽略 repo rules，避免把
 # Codex 变成第二个自由执行 agent；业务工具仍由 controller 调度。
 # ============================================================================
 os.environ.setdefault("CODEX_CWD", str(ROOT))
@@ -39,7 +29,7 @@ os.environ.setdefault("CODEX_IGNORE_RULES", "1")
 
 
 def _apply_llm_backend(backend: str) -> None:
-    """把启动 backend 映射为默认任务 provider，不再经过 acpx/codex-acp。
+    """把启动 backend 映射为默认任务 provider。
 
     anthropic 仅保留为标准 Messages API 的简单扩展点；日常 Claude 通道使用
     claude --print，不再复用 Claude Code 配置或网关兼容逻辑。
@@ -50,10 +40,6 @@ def _apply_llm_backend(backend: str) -> None:
     provider = backend
     os.environ["LLM_BACKEND"] = backend
     os.environ["AGENTIC_DEFAULT_PROVIDER"] = provider
-
-    # 旧环境变量仅为兼容已有启动脚本；provider 工厂不再据此选择 acpx 路径。
-    os.environ["ACPX_BACKEND"] = backend
-    os.environ["ACPX_USE_CLAUDE_PRINT"] = "1" if backend == "claude" else "0"
 
     if backend == "claude":
         os.environ.setdefault("CLAUDE_PRINT_CWD", str(ROOT))
@@ -87,11 +73,10 @@ def main() -> None:
     parser.add_argument("--reload", action="store_true", help="enable hot reload (dev only)")
     parser.add_argument(
         "--llm-backend",
-        "--acpx-backend",
         dest="llm_backend",
         choices=["mock", "claude", "codex", "anthropic", "deepseek"],
-        default=os.getenv("LLM_BACKEND", os.getenv("ACPX_BACKEND", "mock")),
-        help="默认 LLM 后端: mock=离线连通性检查; codex=原生 codex exec; claude=claude --print; anthropic=标准 Messages API; deepseek=DeepSeek HTTP API。--acpx-backend 为兼容别名。",
+        default=os.getenv("LLM_BACKEND", "mock"),
+        help="默认 LLM 后端: mock=离线连通性检查; codex=原生 codex exec; claude=claude --print; anthropic=标准 Messages API; deepseek=DeepSeek HTTP API。",
     )
     parser.add_argument(
         "--reasoning-detail",

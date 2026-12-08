@@ -20,10 +20,10 @@ def _request() -> LLMGenerateRequest:
     )
 
 
-def test_claude_and_legacy_acpx_names_resolve_to_claude_print(monkeypatch: pytest.MonkeyPatch):
+def test_claude_names_resolve_to_claude_print(monkeypatch: pytest.MonkeyPatch):
     monkeypatch.setenv("LLM_LOG_DISABLE", "1")
     assert isinstance(get_llm_provider("claude"), ClaudePrintProvider)
-    assert isinstance(get_llm_provider("acpx"), ClaudePrintProvider)
+    assert isinstance(get_llm_provider("claude_print"), ClaudePrintProvider)
 
 
 def test_claude_print_uses_system_file_and_user_stdin(monkeypatch: pytest.MonkeyPatch):

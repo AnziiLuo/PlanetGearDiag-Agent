@@ -1,6 +1,6 @@
 """所有 skill 的统一执行入口。
 
-调用顺序（与规划文档 §11 对应）：
+执行顺序：
 1. 创建 ``ToolCallRecord``（``status=running``）记录 ``diagnostic_question`` —— 这一步
    即使后续抛异常也会留下审计痕迹；
 2. 构造 ``SkillExecutionContext``，把所需的 repository 注入 skill；
@@ -8,8 +8,6 @@
 4. 把 tool_call_id + evidence_ids append 到 BlackboardState，并触发 hypothesis 更新；
 5. 失败时调 ``mark_failed`` 标记 ToolCallRecord，不吞异常 —— 由路由层向上抛 HTTP 错误。
 
-阶段 2/3 之后会通过 PlannerAgent / ToolSelectionAgent 选择 skill；本类**不变**，
-只是被外部包装一层即可，所以阶段 1 的执行约定是后续所有 agent 的基石。
 """
 from __future__ import annotations
 

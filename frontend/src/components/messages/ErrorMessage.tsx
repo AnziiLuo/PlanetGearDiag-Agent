@@ -28,16 +28,16 @@ export function ErrorMessage({ message }: Props) {
 
   return (
     <CollapsibleCard
-      accentClass="bg-flag"
+      accentClass="bg-danger"
       badge={<EntryNumber n={step_index ?? 0} />}
       title={
-        <span className="flex items-center gap-2 text-flag">
+        <span className="flex items-center gap-2 text-danger min-w-0">
           <TriangleAlertIcon />
-          <span className="font-mono text-[11px] tracking-entry uppercase">
+          <span className="font-mono text-[11px] tracking-entry uppercase shrink-0">
             {label}
           </span>
           {summary && (
-            <span className="text-ink-400 truncate font-mono text-[11px] normal-case">
+            <span className="text-ink-600 truncate font-mono text-[11px] normal-case">
               {summary}
             </span>
           )}

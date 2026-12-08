@@ -122,7 +122,7 @@ class AgenticRuntime:
         探测此字段, 命中就 break (见 agentic_controller.run()).
 
         thread 不会被强制 kill — 当前正在跑的 LLM 调用完成后才退. 最坏等
-        一次外部 LLM provider 调用（Codex/ACPX 首次冷启动可能较慢）。
+        一次外部 LLM provider 调用（CLI 首次冷启动可能较慢）。
         """
         run = self.run_repo.get(agent_run_id)
         if run is None:

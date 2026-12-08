@@ -1,9 +1,10 @@
 import math
 
-from app.api.routes_analysis import run_analysis
+from agents.signal_agent import SignalAgent
+from db.repositories.analysis_result_repository import AnalysisResultRepository
 from app.api.routes_assets import create_asset
 from app.api.routes_context import ContextBuildRequest, build_context
-from app.api.routes_peak_tables import get_peak_table
+from db.repositories.peak_table_repository import PeakTableRepository
 from app.api.routes_sessions import start_session
 from app.dependencies import get_object_store, get_skill_registry
 from data.ingestion.ingestion_pipeline import ingest_signal_file
@@ -49,22 +50,25 @@ def test_stage3_analysis_run_persists_result_chain(db_session, sample_asset_payl
         registry=get_skill_registry(),
         store=get_object_store(),
     )
-    result = run_analysis(
-        AnalysisRunRequest(
+    request = AnalysisRunRequest(
             session_id=session.session_id,
             skill_name="welch_psd",
             diagnostic_question="Inspect PSD peaks",
             signal_selection=SignalSelection(signal_id=signal.signal_id, channel_name="CH1"),
             parameters={"nperseg": 8},
-        ),
-        db=db_session,
-        registry=get_skill_registry(),
-        store=get_object_store(),
+        )
+    result = SignalAgent(db_session, get_skill_registry(), get_object_store()).run_skill(
+        session_id=request.session_id,
+        skill_name=request.skill_name,
+        diagnostic_question=request.diagnostic_question,
+        parameters={**request.parameters, "signal_selection": request.signal_selection.model_dump(),
+                    "diagnostic_question": request.diagnostic_question},
     )
-    assert result.analysis_result_id.startswith("AR_")
-    assert result.peak_table_id is not None
-    assert result.artifact_uris
-    peak_table = get_peak_table(result.peak_table_id, db=db_session)
+    analysis = AnalysisResultRepository(db_session).list_by_session(session.session_id)[-1]
+    assert analysis.analysis_result_id.startswith("AR_")
+    assert analysis.peak_table_id is not None
+    assert ArtifactRepository(db_session).list_by_session(session.session_id)
+    peak_table = PeakTableRepository(db_session).get(AnalysisResultRepository(db_session).list_by_session(session.session_id)[-1].peak_table_id).model_dump()
     assert peak_table["peak_table_id"].startswith("PK_")
     artifacts = ArtifactRepository(db_session).list_by_session(session.session_id)
     assert len(artifacts) == 1
@@ -113,20 +117,22 @@ def test_peak_to_theory_matcher_marks_gmf_reference(db_session, sample_asset_pay
         registry=get_skill_registry(),
         store=get_object_store(),
     )
-    result = run_analysis(
-        AnalysisRunRequest(
+    request = AnalysisRunRequest(
             session_id=session.session_id,
             skill_name="peak_to_theory_matcher",
             diagnostic_question="Match PSD peaks to GMF references",
             signal_selection=SignalSelection(signal_id=signal.signal_id, channel_name="CH1"),
             parameters={"nperseg": 1024, "tolerance_percent": 3.0},
-        ),
-        db=db_session,
-        registry=get_skill_registry(),
-        store=get_object_store(),
+        )
+    result = SignalAgent(db_session, get_skill_registry(), get_object_store()).run_skill(
+        session_id=request.session_id,
+        skill_name=request.skill_name,
+        diagnostic_question=request.diagnostic_question,
+        parameters={**request.parameters, "signal_selection": request.signal_selection.model_dump(),
+                    "diagnostic_question": request.diagnostic_question},
     )
 
-    peak_table = get_peak_table(result.peak_table_id, db=db_session)
+    peak_table = PeakTableRepository(db_session).get(AnalysisResultRepository(db_session).list_by_session(session.session_id)[-1].peak_table_id).model_dump()
     matches = [peak for peak in peak_table["peaks"] if peak.get("matched_reference")]
 
     assert matches
@@ -188,17 +194,19 @@ def test_gmf_sideband_detector_persists_evidence_contract(db_session, sample_ass
         registry=get_skill_registry(),
         store=get_object_store(),
     )
-    result = run_analysis(
-        AnalysisRunRequest(
+    request = AnalysisRunRequest(
             session_id=session.session_id,
             skill_name="gmf_sideband_detector",
             diagnostic_question="Check whether GMF sidebands are present",
             signal_selection=SignalSelection(signal_id=signal.signal_id, channel_name="CH1"),
             parameters={"nperseg": 4096, "tolerance_percent": 12.0, "max_sideband_order": 3},
-        ),
-        db=db_session,
-        registry=get_skill_registry(),
-        store=get_object_store(),
+        )
+    result = SignalAgent(db_session, get_skill_registry(), get_object_store()).run_skill(
+        session_id=request.session_id,
+        skill_name=request.skill_name,
+        diagnostic_question=request.diagnostic_question,
+        parameters={**request.parameters, "signal_selection": request.signal_selection.model_dump(),
+                    "diagnostic_question": request.diagnostic_question},
     )
 
     assert result.evidence_ids
@@ -266,17 +274,19 @@ def test_cepstrum_analysis_persists_evidence_contract(db_session, sample_asset_p
         registry=get_skill_registry(),
         store=get_object_store(),
     )
-    result = run_analysis(
-        AnalysisRunRequest(
+    request = AnalysisRunRequest(
             session_id=session.session_id,
             skill_name="cepstrum_analysis",
             diagnostic_question="Estimate repeated sideband spacing from the cepstrum",
             signal_selection=SignalSelection(signal_id=signal.signal_id, channel_name="CH1"),
             parameters={"min_prominence": 0.001, "min_quefrency_sec": 0.005, "max_quefrency_sec": 0.1},
-        ),
-        db=db_session,
-        registry=get_skill_registry(),
-        store=get_object_store(),
+        )
+    result = SignalAgent(db_session, get_skill_registry(), get_object_store()).run_skill(
+        session_id=request.session_id,
+        skill_name=request.skill_name,
+        diagnostic_question=request.diagnostic_question,
+        parameters={**request.parameters, "signal_selection": request.signal_selection.model_dump(),
+                    "diagnostic_question": request.diagnostic_question},
     )
 
     evidences = EvidenceRepository(db_session).list_by_session(session.session_id)
@@ -340,8 +350,7 @@ def test_order_spectrum_persists_evidence_contract(db_session, sample_asset_payl
         registry=get_skill_registry(),
         store=get_object_store(),
     )
-    result = run_analysis(
-        AnalysisRunRequest(
+    request = AnalysisRunRequest(
             session_id=session.session_id,
             skill_name="order_spectrum",
             diagnostic_question="Check whether a stable order-domain component exists",
@@ -351,10 +360,13 @@ def test_order_spectrum_persists_evidence_contract(db_session, sample_asset_payl
                     "samples_per_revolution": 256,
                     "min_prominence": 0.01,
                 },
-            ),
-        db=db_session,
-        registry=get_skill_registry(),
-        store=get_object_store(),
+            )
+    result = SignalAgent(db_session, get_skill_registry(), get_object_store()).run_skill(
+        session_id=request.session_id,
+        skill_name=request.skill_name,
+        diagnostic_question=request.diagnostic_question,
+        parameters={**request.parameters, "signal_selection": request.signal_selection.model_dump(),
+                    "diagnostic_question": request.diagnostic_question},
     )
 
     evidence = next(
@@ -424,17 +436,19 @@ def test_envelope_spectrum_persists_evidence_contract(db_session, sample_asset_p
         registry=get_skill_registry(),
         store=get_object_store(),
     )
-    result = run_analysis(
-        AnalysisRunRequest(
+    request = AnalysisRunRequest(
             session_id=session.session_id,
             skill_name="envelope_spectrum",
             diagnostic_question="Check whether periodic impulsive modulation is visible in the envelope",
             signal_selection=SignalSelection(signal_id=signal.signal_id, channel_name="CH1"),
             parameters={"low_hz": 1200.0, "high_hz": 2400.0, "min_prominence": 0.001},
-        ),
-        db=db_session,
-        registry=get_skill_registry(),
-        store=get_object_store(),
+        )
+    result = SignalAgent(db_session, get_skill_registry(), get_object_store()).run_skill(
+        session_id=request.session_id,
+        skill_name=request.skill_name,
+        diagnostic_question=request.diagnostic_question,
+        parameters={**request.parameters, "signal_selection": request.signal_selection.model_dump(),
+                    "diagnostic_question": request.diagnostic_question},
     )
 
     evidence = next(
@@ -509,17 +523,19 @@ def test_peak_to_theory_matcher_persists_evidence_contract(db_session, sample_as
         registry=get_skill_registry(),
         store=get_object_store(),
     )
-    result = run_analysis(
-        AnalysisRunRequest(
+    request = AnalysisRunRequest(
             session_id=session.session_id,
             skill_name="peak_to_theory_matcher",
             diagnostic_question="Match dominant PSD peaks to theoretical references",
             signal_selection=SignalSelection(signal_id=signal.signal_id, channel_name="CH1"),
             parameters={"nperseg": 1024, "tolerance_percent": 3.0},
-        ),
-        db=db_session,
-        registry=get_skill_registry(),
-        store=get_object_store(),
+        )
+    result = SignalAgent(db_session, get_skill_registry(), get_object_store()).run_skill(
+        session_id=request.session_id,
+        skill_name=request.skill_name,
+        diagnostic_question=request.diagnostic_question,
+        parameters={**request.parameters, "signal_selection": request.signal_selection.model_dump(),
+                    "diagnostic_question": request.diagnostic_question},
     )
 
     evidence = next(
@@ -578,17 +594,19 @@ def test_welch_psd_persists_evidence_contract(db_session, sample_asset_payload):
         registry=get_skill_registry(),
         store=get_object_store(),
     )
-    result = run_analysis(
-        AnalysisRunRequest(
+    request = AnalysisRunRequest(
             session_id=session.session_id,
             skill_name="welch_psd",
             diagnostic_question="Inspect persistent PSD peak family",
             signal_selection=SignalSelection(signal_id=signal.signal_id, channel_name="CH1"),
             parameters={"nperseg": 1024, "min_prominence": 0.001},
-        ),
-        db=db_session,
-        registry=get_skill_registry(),
-        store=get_object_store(),
+        )
+    result = SignalAgent(db_session, get_skill_registry(), get_object_store()).run_skill(
+        session_id=request.session_id,
+        skill_name=request.skill_name,
+        diagnostic_question=request.diagnostic_question,
+        parameters={**request.parameters, "signal_selection": request.signal_selection.model_dump(),
+                    "diagnostic_question": request.diagnostic_question},
     )
 
     evidence = next(item for item in EvidenceRepository(db_session).list_by_session(session.session_id) if item.evidence_id == result.evidence_ids[0])
@@ -658,17 +676,19 @@ def test_spectral_kurtosis_persists_evidence_contract(db_session, sample_asset_p
         registry=get_skill_registry(),
         store=get_object_store(),
     )
-    result = run_analysis(
-        AnalysisRunRequest(
+    request = AnalysisRunRequest(
             session_id=session.session_id,
             skill_name="spectral_kurtosis",
             diagnostic_question="Find the most impulsive resonance band",
             signal_selection=SignalSelection(signal_id=signal.signal_id, channel_name="CH1"),
             parameters={"nperseg": 512},
-        ),
-        db=db_session,
-        registry=get_skill_registry(),
-        store=get_object_store(),
+        )
+    result = SignalAgent(db_session, get_skill_registry(), get_object_store()).run_skill(
+        session_id=request.session_id,
+        skill_name=request.skill_name,
+        diagnostic_question=request.diagnostic_question,
+        parameters={**request.parameters, "signal_selection": request.signal_selection.model_dump(),
+                    "diagnostic_question": request.diagnostic_question},
     )
 
     evidence = next(item for item in EvidenceRepository(db_session).list_by_session(session.session_id) if item.evidence_id == result.evidence_ids[0])
@@ -730,17 +750,19 @@ def test_order_envelope_spectrum_persists_evidence_contract(db_session, sample_a
         registry=get_skill_registry(),
         store=get_object_store(),
     )
-    result = run_analysis(
-        AnalysisRunRequest(
+    request = AnalysisRunRequest(
             session_id=session.session_id,
             skill_name="order_envelope_spectrum",
             diagnostic_question="Check whether order-domain impulsive modulation is present",
             signal_selection=SignalSelection(signal_id=signal.signal_id, channel_name="CH1"),
             parameters={"reference_member": "sun", "samples_per_revolution": 256},
-        ),
-        db=db_session,
-        registry=get_skill_registry(),
-        store=get_object_store(),
+        )
+    result = SignalAgent(db_session, get_skill_registry(), get_object_store()).run_skill(
+        session_id=request.session_id,
+        skill_name=request.skill_name,
+        diagnostic_question=request.diagnostic_question,
+        parameters={**request.parameters, "signal_selection": request.signal_selection.model_dump(),
+                    "diagnostic_question": request.diagnostic_question},
     )
 
     evidence = next(item for item in EvidenceRepository(db_session).list_by_session(session.session_id) if item.evidence_id == result.evidence_ids[0])
@@ -796,17 +818,19 @@ def test_tsa_indicator_extractor_persists_evidence_contract(db_session, sample_a
         registry=get_skill_registry(),
         store=get_object_store(),
     )
-    result = run_analysis(
-        AnalysisRunRequest(
+    request = AnalysisRunRequest(
             session_id=session.session_id,
             skill_name="tsa_indicator_extractor",
             diagnostic_question="Extract simplified TSA indicators",
             signal_selection=SignalSelection(signal_id=signal.signal_id, channel_name="CH1"),
             parameters={"samples_per_cycle": samples_per_cycle},
-        ),
-        db=db_session,
-        registry=get_skill_registry(),
-        store=get_object_store(),
+        )
+    result = SignalAgent(db_session, get_skill_registry(), get_object_store()).run_skill(
+        session_id=request.session_id,
+        skill_name=request.skill_name,
+        diagnostic_question=request.diagnostic_question,
+        parameters={**request.parameters, "signal_selection": request.signal_selection.model_dump(),
+                    "diagnostic_question": request.diagnostic_question},
     )
 
     evidence = next(item for item in EvidenceRepository(db_session).list_by_session(session.session_id) if item.evidence_id == result.evidence_ids[0])
@@ -855,17 +879,19 @@ def test_fast_kurtogram_persists_evidence_contract(db_session, sample_asset_payl
     signal = SignalRepository(db_session).create(signal, metadata=metadata, preview=preview)
     session = start_session(DiagnosticSessionCreateRequest(asset_id=asset.asset_id, signal_ids=[signal.signal_id], user_goal="inspect fast kurtogram"), db=db_session)
     build_context(session_id=session.session_id, payload=ContextBuildRequest(signal_id=signal.signal_id, max_gmf_harmonic=5), db=db_session, registry=get_skill_registry(), store=get_object_store())
-    result = run_analysis(
-        AnalysisRunRequest(
+    request = AnalysisRunRequest(
             session_id=session.session_id,
             skill_name="fast_kurtogram",
             diagnostic_question="Find an impulsive demodulation band with fast kurtogram",
             signal_selection=SignalSelection(signal_id=signal.signal_id, channel_name="CH1"),
             parameters={},
-        ),
-        db=db_session,
-        registry=get_skill_registry(),
-        store=get_object_store(),
+        )
+    result = SignalAgent(db_session, get_skill_registry(), get_object_store()).run_skill(
+        session_id=request.session_id,
+        skill_name=request.skill_name,
+        diagnostic_question=request.diagnostic_question,
+        parameters={**request.parameters, "signal_selection": request.signal_selection.model_dump(),
+                    "diagnostic_question": request.diagnostic_question},
     )
     evidence = next(item for item in EvidenceRepository(db_session).list_by_session(session.session_id) if item.evidence_id == result.evidence_ids[0])
     assert evidence.evidence_type == "fast_kurtogram_band"
@@ -901,17 +927,19 @@ def test_residual_signal_persists_evidence_contract(db_session, sample_asset_pay
     signal = SignalRepository(db_session).create(signal, metadata=metadata, preview=preview)
     session = start_session(DiagnosticSessionCreateRequest(asset_id=asset.asset_id, signal_ids=[signal.signal_id], user_goal="inspect residual signal"), db=db_session)
     build_context(session_id=session.session_id, payload=ContextBuildRequest(signal_id=signal.signal_id, max_gmf_harmonic=5), db=db_session, registry=get_skill_registry(), store=get_object_store())
-    result = run_analysis(
-        AnalysisRunRequest(
+    request = AnalysisRunRequest(
             session_id=session.session_id,
             skill_name="residual_signal",
             diagnostic_question="Inspect residual TSA signal",
             signal_selection=SignalSelection(signal_id=signal.signal_id, channel_name="CH1"),
             parameters={"samples_per_cycle": samples_per_cycle},
-        ),
-        db=db_session,
-        registry=get_skill_registry(),
-        store=get_object_store(),
+        )
+    result = SignalAgent(db_session, get_skill_registry(), get_object_store()).run_skill(
+        session_id=request.session_id,
+        skill_name=request.skill_name,
+        diagnostic_question=request.diagnostic_question,
+        parameters={**request.parameters, "signal_selection": request.signal_selection.model_dump(),
+                    "diagnostic_question": request.diagnostic_question},
     )
     evidence = next(item for item in EvidenceRepository(db_session).list_by_session(session.session_id) if item.evidence_id == result.evidence_ids[0])
     assert evidence.evidence_type == "tsa_residual_signal"
@@ -946,17 +974,19 @@ def test_difference_signal_persists_evidence_contract(db_session, sample_asset_p
     signal = SignalRepository(db_session).create(signal, metadata=metadata, preview=preview)
     session = start_session(DiagnosticSessionCreateRequest(asset_id=asset.asset_id, signal_ids=[signal.signal_id], user_goal="inspect difference signal"), db=db_session)
     build_context(session_id=session.session_id, payload=ContextBuildRequest(signal_id=signal.signal_id, max_gmf_harmonic=5), db=db_session, registry=get_skill_registry(), store=get_object_store())
-    result = run_analysis(
-        AnalysisRunRequest(
+    request = AnalysisRunRequest(
             session_id=session.session_id,
             skill_name="difference_signal",
             diagnostic_question="Inspect difference signal of TSA average",
             signal_selection=SignalSelection(signal_id=signal.signal_id, channel_name="CH1"),
             parameters={"samples_per_cycle": samples_per_cycle},
-        ),
-        db=db_session,
-        registry=get_skill_registry(),
-        store=get_object_store(),
+        )
+    result = SignalAgent(db_session, get_skill_registry(), get_object_store()).run_skill(
+        session_id=request.session_id,
+        skill_name=request.skill_name,
+        diagnostic_question=request.diagnostic_question,
+        parameters={**request.parameters, "signal_selection": request.signal_selection.model_dump(),
+                    "diagnostic_question": request.diagnostic_question},
     )
     evidence = next(item for item in EvidenceRepository(db_session).list_by_session(session.session_id) if item.evidence_id == result.evidence_ids[0])
     assert evidence.evidence_type == "tsa_difference_signal"
@@ -987,17 +1017,19 @@ def test_gearmesh_tsa_persists_evidence_contract(db_session, sample_asset_payloa
     signal = SignalRepository(db_session).create(signal, metadata=metadata, preview=preview)
     session = start_session(DiagnosticSessionCreateRequest(asset_id=asset.asset_id, signal_ids=[signal.signal_id], user_goal="inspect gearmesh tsa"), db=db_session)
     build_context(session_id=session.session_id, payload=ContextBuildRequest(signal_id=signal.signal_id, max_gmf_harmonic=5), db=db_session, registry=get_skill_registry(), store=get_object_store())
-    result = run_analysis(
-        AnalysisRunRequest(
+    request = AnalysisRunRequest(
             session_id=session.session_id,
             skill_name="gearmesh_tsa",
             diagnostic_question="Inspect gearmesh-synchronous average",
             signal_selection=SignalSelection(signal_id=signal.signal_id, channel_name="CH1"),
             parameters={},
-        ),
-        db=db_session,
-        registry=get_skill_registry(),
-        store=get_object_store(),
+        )
+    result = SignalAgent(db_session, get_skill_registry(), get_object_store()).run_skill(
+        session_id=request.session_id,
+        skill_name=request.skill_name,
+        diagnostic_question=request.diagnostic_question,
+        parameters={**request.parameters, "signal_selection": request.signal_selection.model_dump(),
+                    "diagnostic_question": request.diagnostic_question},
     )
     evidence = next(item for item in EvidenceRepository(db_session).list_by_session(session.session_id) if item.evidence_id == result.evidence_ids[0])
     assert evidence.evidence_type == "gearmesh_synchronous_average"
@@ -1042,17 +1074,19 @@ def test_squared_envelope_spectrum_persists_evidence_contract(db_session, sample
     signal = SignalRepository(db_session).create(signal, metadata=metadata, preview=preview)
     session = start_session(DiagnosticSessionCreateRequest(asset_id=asset.asset_id, signal_ids=[signal.signal_id], user_goal="inspect squared envelope spectrum"), db=db_session)
     build_context(session_id=session.session_id, payload=ContextBuildRequest(signal_id=signal.signal_id, max_gmf_harmonic=5), db=db_session, registry=get_skill_registry(), store=get_object_store())
-    result = run_analysis(
-        AnalysisRunRequest(
+    request = AnalysisRunRequest(
             session_id=session.session_id,
             skill_name="envelope_spectrum",
             diagnostic_question="Check whether squared-envelope spectrum reveals periodic impulses",
             signal_selection=SignalSelection(signal_id=signal.signal_id, channel_name="CH1"),
             parameters={"low_hz": 1200.0, "high_hz": 2400.0, "min_prominence": 0.001, "squared": True},
-        ),
-        db=db_session,
-        registry=get_skill_registry(),
-        store=get_object_store(),
+        )
+    result = SignalAgent(db_session, get_skill_registry(), get_object_store()).run_skill(
+        session_id=request.session_id,
+        skill_name=request.skill_name,
+        diagnostic_question=request.diagnostic_question,
+        parameters={**request.parameters, "signal_selection": request.signal_selection.model_dump(),
+                    "diagnostic_question": request.diagnostic_question},
     )
     evidence = next(item for item in EvidenceRepository(db_session).list_by_session(session.session_id) if item.evidence_id == result.evidence_ids[0])
     assert evidence.evidence_type == "squared_envelope_periodic_impulse"

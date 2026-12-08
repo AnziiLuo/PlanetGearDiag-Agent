@@ -5,7 +5,7 @@
  * - 橙色光标 = agent 当前位置; 左端 teal 斜纹徽标 = 确定性核心链已执行
  * - 当前 thought 单行滚动展示 (完整 thought 在消息卡内折叠可读)
  */
-import { useMemo } from "react";
+import { useMemo, useState } from "react";
 import type { AgentMessage } from "@/api/types";
 import { useLanguage } from "@/i18n";
 
@@ -17,6 +17,7 @@ interface Props {
 
 export function PhaseBand({ messages, maxSteps, streaming }: Props) {
   const { language, t } = useLanguage();
+  const [expanded, setExpanded] = useState(false);
   const { stepIndex, coreDone, lastThought, lastAction } = useMemo(() => {
     let step = 0;
     let core = 0;
@@ -77,10 +78,43 @@ export function PhaseBand({ messages, maxSteps, streaming }: Props) {
             ▸ {lastAction}
           </span>
         )}
-        <span className="flex-1 text-[11.5px] text-ink-600 whitespace-nowrap overflow-hidden text-ellipsis">
-          {lastThought || (streaming ? t("controller 启动中…") : "")}
-          {streaming && <span className="inline-block w-[6px] h-[11px] bg-agent align-[-1px] ml-0.5 animate-pulse" />}
-        </span>
+        {lastThought ? (
+          <button
+            type="button"
+            onClick={() => setExpanded((v) => !v)}
+            title={
+              expanded
+                ? language === "en"
+                  ? "Click to collapse step summary"
+                  : "点击收起阶段摘要"
+                : lastThought
+            }
+            className={`flex-1 min-w-0 text-left text-[11.5px] text-ink-600 hover:text-ink transition-colors group flex items-baseline gap-1.5 ${
+              expanded ? "whitespace-normal leading-relaxed py-0.5" : ""
+            }`}
+          >
+            <span
+              className={`flex-1 min-w-0 ${
+                expanded ? "break-words" : "whitespace-nowrap overflow-hidden text-ellipsis block"
+              }`}
+            >
+              {lastThought}
+              {streaming && (
+                <span className="inline-block w-[6px] h-[11px] bg-agent align-[-1px] ml-0.5 animate-pulse" />
+              )}
+            </span>
+            <span className="font-mono text-[9.5px] text-ink-400 group-hover:text-agent shrink-0 select-none">
+              {expanded ? "▴" : "▾"}
+            </span>
+          </button>
+        ) : (
+          <span className="flex-1 text-[11.5px] text-ink-600 whitespace-nowrap overflow-hidden text-ellipsis">
+            {streaming ? t("controller 启动中…") : ""}
+            {streaming && (
+              <span className="inline-block w-[6px] h-[11px] bg-agent align-[-1px] ml-0.5 animate-pulse" />
+            )}
+          </span>
+        )}
       </div>
     </div>
   );

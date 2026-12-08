@@ -14,11 +14,13 @@ React 前端通过 `/api` 访问 FastAPI。API 使用 Pydantic schema 校验输�
 2. 在 `skills/` 定义工具输入、约束、输出和证据结构，并加入现有注册入口。
 3. 通过 repository 保存业务记录；保持工具调用、证据与报告之间的标识符可追溯。
 4. 使用合成信号增加必要测试，避免依赖本地上传文件或真实会话 ID。
-5. 若增加数据库字段，同步检查 ORM 与迁移；若增加配置，更新 `configs/` 和相应 loader。
+5. 若增加数据库字段，同步检查 ORM 与本地兼容升级逻辑；若增加配置，更新 `configs/` 和相应 loader。
 
 ## 持久化
 
 默认数据库为根目录下的 SQLite 文件。原始上传与派生数组存入 `object_store/`，图表、报告和诊断运行文件存入 `artifacts/`，日志存入 `logs/`。这些路径和 `.env` 已列入 `.gitignore`，不应提交实际数据。
+
+新数据库由 `Base.metadata.create_all(bind=engine)` 初始化；`ensure_report_language_column(engine)` 为旧库保留历史任务语言。
 
 `audit/` 是工具调用审计模块，`data/` 是读取与存储模块，两者都属于运行时依赖。
 

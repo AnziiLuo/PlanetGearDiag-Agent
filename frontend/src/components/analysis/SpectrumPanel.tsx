@@ -46,6 +46,11 @@ const OVERLAY_RULES: Record<string, { label: string; labelEn: string; needles: s
     labelEn: "carrier_modulation — GMF ± m×carrier frequency",
     needles: ["carrier"],
   },
+  planet_load_sharing_inequality: {
+    label: "load_sharing — GMF ± m×载架频率 (违反顺序相位对称)",
+    labelEn: "load_sharing — GMF ± m×carrier frequency (phasing asymmetry)",
+    needles: ["carrier"],
+  },
   planet_bearing_fault: {
     label: "planet_bearing — 轴承特征频率族",
     labelEn: "planet_bearing — bearing characteristic frequencies",

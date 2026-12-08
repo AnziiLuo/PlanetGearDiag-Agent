@@ -138,10 +138,6 @@ def get_llm_provider(name: str) -> LLMProvider:
         inner = LocalProvider()
     elif provider_name in {"claude", "claude_print"}:
         inner = ClaudePrintProvider()
-    elif provider_name == "acpx":
-        # 兼容历史 agent_runs.provider='acpx'；不再启动 acpx 可执行程序，
-        # 统一迁移到 Claude Code 的直接 print 模式。
-        inner = ClaudePrintProvider()
     elif provider_name == "codex":
         inner = CodexProvider()
     else:

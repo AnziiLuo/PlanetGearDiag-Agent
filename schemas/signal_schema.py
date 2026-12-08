@@ -11,7 +11,7 @@
 
 Phase 1 nominal_speed 迁移 (前端设计修改计划 §A): ``nominal_speed`` 概念上属于
 采集工况, 跟信号走而不是跟资产走. 这里加 ``nominal_speed: NominalSpeed | None``
-字段; 持久化在 ``signals.metadata_json["nominal_speed"]`` (不加新列, 不需要 alembic);
+字段; 持久化在 ``signals.metadata_json["nominal_speed"]`` (不增加数据库列);
 ContextAgent 读 signal 优先, 兜底回 ``asset.gear_config.nominal_speed`` 兼容老数据.
 """
 from __future__ import annotations

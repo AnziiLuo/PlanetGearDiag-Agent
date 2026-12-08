@@ -36,9 +36,9 @@ def test_project_env_loads_deepseek_settings_without_overriding_shell(monkeypatc
     assert __import__("os").environ["DEEPSEEK_MODEL"] == "deepseek-chat"
 
 
-def test_legacy_acpx_default_is_normalized_to_claude(monkeypatch):
-    monkeypatch.setenv("AGENTIC_DEFAULT_PROVIDER", "acpx")
-    assert AgenticRunCreateRequest(session_id="DS_test").provider == "claude"
+def test_unsupported_default_uses_mock(monkeypatch):
+    monkeypatch.setenv("AGENTIC_DEFAULT_PROVIDER", "unsupported")
+    assert AgenticRunCreateRequest(session_id="DS_test").provider == "mock"
 
 
 def test_reasoning_detail_switch_sets_environment(monkeypatch):

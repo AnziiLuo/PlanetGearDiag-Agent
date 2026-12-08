@@ -1,7 +1,7 @@
 """``/api/agentic-runs`` 路由的 integration tests.
 
 设计原则:
-- 不调真实 acpx / NotebookLM (太慢, CI 不可控).
+- 不调真实 LLM 或外部检索服务 (太慢, CI 不可控).
 - 用 mock provider + monkeypatch 让 ``MockLLMProvider.generate`` 返回有效 ReAct JSON,
   让 controller 真的能跑几步; 默认 mock 返回 13 步格式的 JSON, ``parse_react`` 解析失败,
   controller 会 break, 适合验证 thread 异常处理.

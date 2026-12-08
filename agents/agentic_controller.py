@@ -403,8 +403,6 @@ class AgenticController:
         if self.report_language == "en":
             self._thought_char_limit = 6000 if self.reasoning_detail == "detailed" else 2400
         selected_provider = (provider_name or os.getenv("AGENTIC_DEFAULT_PROVIDER", "mock")).strip().lower()
-        if selected_provider == "acpx":
-            selected_provider = "claude"
         self.llm = get_llm_provider(selected_provider)
         self.signal_agent = SignalAgent(db, registry, object_store)
         # Hybrid B: 把"参数怎么填"交给 ParameterAgent + Resolver + Validator,
@@ -486,7 +484,7 @@ class AgenticController:
         )
 
     def _call_llm_with_retry(self, *, system_content: str, user_content: str, max_attempts: int = 5):
-        """ACPX 偶发 transient 失败 (子进程卡住、上游 API 429 Service Unavailable 等). 加 backoff 重试.
+        """Provider 偶发 transient 失败 (子进程卡住、上游 API 429 Service Unavailable 等). 加 backoff 重试.
 
         触发场景与退避策略 (按错误类型区分):
         - **策略误判** (Usage Policy / AUP 拒绝): 分类器有随机性, 重试即恢复, 无需冷却
@@ -507,7 +505,7 @@ class AgenticController:
                             LLMMessage(role="user", content=user_content),
                         ],
                         # llm_provider修改方案 第 3 步: 原生 tools。支持 tools 的 provider
-                        # (anthropic) 用 tool_use 结构化输出决策; 其余 (acpx/mock 等)
+                        # (anthropic) 用 tool_use 结构化输出决策; 其余 provider
                         # 忽略本字段, 照走 raw_text + parse_react 路径。
                         # getattr: 兼容测试里的轻量 stub controller (无 __init__)。
                         tools=getattr(self, "_llm_tools", None),
@@ -564,8 +562,7 @@ class AgenticController:
                 )
                 break
             if step_index > 1:
-                # 给 acpx 子进程喘息时间, 避免连续调用累积导致挂起.
-                # 实测 acpx CLI 在密集调用下会有 try1-OK / try2-stuck 模式.
+                # Allow provider subprocesses to finish before the next request.
                 # API 直连 provider (anthropic) 无此问题, 免除步间 sleep.
                 if getattr(self.llm, "name", "") not in {"anthropic", "codex"}:
                     time.sleep(1)
@@ -694,7 +691,7 @@ class AgenticController:
         "spectral_recon",
         "speed_refiner",
         "fast_kurtogram",
-        # P0-2 (故障诊断分析优化.md): 全 Nyquist 分带峭度扫描 —— spectral_recon 只看
+        # P0-2: 全 Nyquist 分带峭度扫描 —— spectral_recon 只看
         # PSD 峰, 宽带冲击对它不可见 (S5: 6950-7450Hz K=7.71 带从未被解调)。
         # 产 band_impulsiveness_assessment, 供 finalize 一致性闸对照包络覆盖。
         "impulsiveness_coverage_check",
@@ -2977,7 +2974,7 @@ class AgenticController:
         }
 
     def _impulsive_band_coverage(self) -> tuple[list[dict[str, Any]], list[dict[str, Any]]]:
-        """P1-2.3 (故障诊断分析优化.md): 冲击带 vs 包络解调覆盖对照。
+        """P1-2.3: 冲击带 vs 包络解调覆盖对照。
 
         返回 (impulsive_bands, uncovered_bands):
         - impulsive_bands: impulsiveness_coverage_check 报出的 K≥4.5 带;
@@ -3114,7 +3111,7 @@ class AgenticController:
                     ],
                 }
             if not (isinstance(disc, list) and disc):
-                # P1-2.1 (故障诊断分析优化.md): 走"不可判别"路径过闸时, 结论形态强制
+                # P1-2.1: 走"不可判别"路径过闸时, 结论形态强制
                 # top-k 并列 —— 分差低于判别阈值不得发布单一结论 (S1/S4/S5 实测均如此过闸)。
                 # 报告层 (build_conclusion) 同条件渲染竞争假设并列块。
                 undiscriminated_top_k = [
@@ -3172,7 +3169,7 @@ class AgenticController:
             "增加测点 (齿圈径向多位置) 做传递路径对照",
             "采集升降速工况段做阶次域交叉验证",
         ]
-        # ---- P1-2.3 结论-证据一致性硬闸 (故障诊断分析优化.md §4.2 盲判元规则) ----
+        # ---- P1-2.3 结论-证据一致性硬闸 ----
         # 结论类别必须与证据类别一致: 冲击性证据 ⇄ 局部故障类结论; 平滑调制证据 ⇄
         # 偏差/磨损/良性调制类结论。该闸不需要 ground truth, 可直接拦下 S2 (无冲击判
         # 局部故障) 与 S5 (有冲击判平滑偏差) 两类错误。
@@ -3315,7 +3312,7 @@ class AgenticController:
             "suspected_hypotheses": [
                 {"name": h.name, "score": round(h.current_score, 4)} for h in suspected[:3]
             ],
-            # P1-2 (故障诊断分析优化.md): 判别闸/一致性闸审计字段。
+            # P1-2: 判别闸/一致性闸审计字段。
             "undiscriminated_top_k": undiscriminated_top_k,
             "consistency_gate": consistency_gate,
             # F4(c): 核心链证据集指纹 —— 对比两次运行的确定性覆盖是否一致。
@@ -4388,7 +4385,7 @@ class AgenticController:
         raw_llm_output: str,
         usage: dict[str, Any] | None = None,
     ) -> None:
-        # 第 3 步: token 计量摘要 (成本按 session/步归因; acpx 路径 usage 为空不落)。
+        # 第 3 步: token 计量摘要 (成本按 session/步归因; 无 usage 的 provider 不落)。
         usage_compact: dict[str, Any] | None = None
         if usage:
             usage_compact = {

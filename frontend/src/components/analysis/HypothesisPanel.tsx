@@ -10,6 +10,7 @@ import { useQuery } from "@tanstack/react-query";
 import { useEffect, useRef, type ReactNode } from "react";
 import { listHypotheses, type HypothesisRecord } from "@/api/hypotheses";
 import { useLanguage } from "@/i18n";
+import { formatHypothesisLabel } from "@/lib/hypothesisLabels";
 import type { ReplayFrame } from "./useScoreReplay";
 
 /** 假设 → 分类色 (tailwind cat.*), 未列出的归 other. */
@@ -18,6 +19,7 @@ const HYP_COLOR: Record<string, string> = {
   sun_gear_local_fault: "bg-cat-sun",
   ring_gear_local_fault: "bg-cat-ring",
   input_shaft_or_sun_geometric_deviation: "bg-cat-geo",
+  planet_load_sharing_inequality: "bg-signal-amber",
   planet_bearing_fault: "bg-cat-bearing",
   carrier_modulation_only: "bg-cat-carrier",
 };
@@ -118,7 +120,7 @@ export function HypothesisPanel({
         /* 下一步 D: session 已建但假设未落库 → skeleton 脉冲占位 */
         <div className="flex flex-col gap-1.5 py-1" aria-hidden="true">
           {Array.from({ length: 6 }).map((_, i) => (
-            <div key={i} className="grid grid-cols-[128px_1fr_44px] gap-2 items-center">
+            <div key={i} className="grid grid-cols-[148px_1fr_42px] gap-2 items-center">
               <span className="h-[10px] bg-ink-300/30 animate-pulse rounded-sm" />
               <span className="h-[13px] bg-paper-deep border border-rule animate-pulse" />
               <span className="h-[10px] bg-ink-300/30 animate-pulse rounded-sm" />
@@ -132,6 +134,7 @@ export function HypothesisPanel({
               key={h.name}
               hyp={h}
               delta={delta}
+              language={language}
               selected={selected === h.name}
               onSelect={() => onSelect(h.name)}
             />
@@ -153,39 +156,46 @@ export function HypothesisPanel({
 function HypRow({
   hyp,
   delta,
+  language,
   selected,
   onSelect,
 }: {
   hyp: HypothesisRecord;
   delta: number;
+  language: "zh" | "en";
   selected: boolean;
   onSelect: () => void;
 }) {
   const color = HYP_COLOR[hyp.name] ?? "bg-cat-other";
+  const displayLabel = formatHypothesisLabel(hyp.name, language, { compact: true });
+  const fullLabel = formatHypothesisLabel(hyp.name, language);
+  const tooltip = hyp.description
+    ? `${fullLabel} (${hyp.name}) — ${hyp.description}`
+    : `${fullLabel} (${hyp.name})`;
   const scoreTone =
-    delta > 0.001 ? "text-ok" : delta < -0.001 ? "text-danger" : "text-ink-600";
+    delta > 0.001 ? "text-ok font-semibold" : delta < -0.001 ? "text-danger font-semibold" : "text-ink-600";
   const badge =
     hyp.confidence_level === "high" ? (
-      <span className="text-[8px] px-1 rounded-sm bg-flag/15 text-flag font-semibold ml-1 align-[1px]">HIGH</span>
+      <span className="text-[8px] px-1 rounded-sm bg-ok/15 text-ok font-semibold shrink-0">HIGH</span>
     ) : hyp.confidence_level === "medium" ? (
-      <span className="text-[8px] px-1 rounded-sm bg-warn/15 text-warn font-semibold ml-1 align-[1px]">MED</span>
+      <span className="text-[8px] px-1 rounded-sm bg-warn/15 text-warn font-semibold shrink-0">MED</span>
     ) : (
-      <span className="text-[8px] px-1 rounded-sm bg-ink-400/15 text-ink-400 font-semibold ml-1 align-[1px]">LOW</span>
+      <span className="text-[8px] px-1 rounded-sm bg-ink-400/15 text-ink-400 font-semibold shrink-0">LOW</span>
     );
   return (
     <button
       onClick={onSelect}
-      title={hyp.description ?? hyp.name}
-      className={`grid grid-cols-[128px_1fr_44px] gap-2 items-center py-1 text-left hover:bg-ink/[.03] transition-colors ${
+      title={tooltip}
+      className={`grid grid-cols-[148px_1fr_42px] gap-2 items-center py-1 text-left hover:bg-ink/[.03] transition-colors ${
         selected ? "bg-ink/[.04]" : ""
       }`}
     >
       <span
-        className={`text-[11px] whitespace-nowrap overflow-hidden text-ellipsis ${
+        className={`text-[11px] flex items-center gap-1 min-w-0 ${
           selected ? "text-agent font-bold" : "text-ink-700"
         }`}
       >
-        {hyp.name}
+        <span className="truncate">{displayLabel}</span>
         {badge}
       </span>
       <span className="h-[13px] bg-paper-deep border border-rule relative block">

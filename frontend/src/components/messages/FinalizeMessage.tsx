@@ -16,6 +16,7 @@ import { TriangleAlertIcon } from "@/components/marks/icons";
 import type { AgentMessage } from "@/api/types";
 import { EvidenceChip } from "./EvidenceChip";
 import { useLanguage } from "@/i18n";
+import { formatHypothesisLabel } from "@/lib/hypothesisLabels";
 
 interface Props {
   message: AgentMessage;
@@ -90,9 +91,10 @@ function Chip({
 }
 
 export function FinalizeMessage({ message }: Props) {
-  const { t } = useLanguage();
+  const { language, t } = useLanguage();
   const c = message.parsed as FinalizeContent;
   const hasHallucination = c.hallucinated_tool_use || c.numerical_hallucination;
+  const readableTop = formatHypothesisLabel(c.top_hypothesis, language);
   return (
     <div className="my-4 border-2 border-ink bg-white p-6 shadow-leaf">
       <div className="flex items-baseline gap-3 mb-4 pb-2 rule-h border-0 border-b border-rule">
@@ -110,8 +112,13 @@ export function FinalizeMessage({ message }: Props) {
           TOP HYPOTHESIS
         </div>
         <div className="font-display text-2xl text-ink leading-tight">
-          {c.top_hypothesis ?? "—"}
+          {readableTop}
         </div>
+        {c.top_hypothesis && readableTop !== c.top_hypothesis && (
+          <div className="font-mono text-[10.5px] text-ink-400 mt-1">
+            {c.top_hypothesis}
+          </div>
+        )}
       </div>
 
       <div className="flex flex-wrap gap-x-6 gap-y-2 mb-4 pt-3 border-t border-rule">

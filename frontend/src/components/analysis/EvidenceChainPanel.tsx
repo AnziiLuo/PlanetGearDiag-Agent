@@ -13,6 +13,7 @@
 import { useQuery } from "@tanstack/react-query";
 import { useState, type ReactNode } from "react";
 import { useLanguage } from "@/i18n";
+import { formatHypothesisLabel } from "@/lib/hypothesisLabels";
 import {
   getEvidenceMap,
   type EvidenceCard,
@@ -57,8 +58,11 @@ export function EvidenceChainPanel({ sessionId, streaming, selectedHypothesis }:
           evidence · per-hypothesis
         </span>
         {entry && (
-          <span className="ml-auto font-mono text-[10px] text-ink-600">
-            {entry.current_score.toFixed(3)} · {entry.confidence_level}
+          <span
+            className="ml-auto font-mono text-[10px] text-ink-600 truncate max-w-[190px]"
+            title={`${formatHypothesisLabel(entry.name, language)} (${entry.name})`}
+          >
+            {formatHypothesisLabel(entry.name, language, { compact: true })} · {entry.current_score.toFixed(3)} · {entry.confidence_level}
           </span>
         )}
       </h2>
@@ -73,7 +77,9 @@ export function EvidenceChainPanel({ sessionId, streaming, selectedHypothesis }:
         <div className="text-[11.5px] text-ink-400 py-3 text-center">{t("加载中…")}</div>
       ) : !entry ? (
         <div className="text-[11.5px] text-ink-400 py-3 text-center">
-          {language === "en" ? `No evidence data found for ${selectedHypothesis}` : `未找到假设 ${selectedHypothesis} 的证据数据`}
+          {language === "en"
+            ? `No evidence data found for ${formatHypothesisLabel(selectedHypothesis, language)}`
+            : `未找到假设「${formatHypothesisLabel(selectedHypothesis, language)}」的证据数据`}
         </div>
       ) : (
         /* key=假设名: 同一 evidence_id 常出现在多个假设的卡列表里, 若不强制重挂载,

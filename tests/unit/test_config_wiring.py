@@ -47,7 +47,6 @@ KNOWN_YAMLS: dict[str, str] = {
     "report_templates.yaml": "report.report_outline_builder.load_template_config",
     "report_validation.yaml": "report.report_validator.load_validation_config",
     "next_question_rules.yaml": "hypothesis_validation.next_question_generator (DEFAULT_RULES_PATH)",
-    "laui.yaml": "app.laui._load_laui_config",
     "confidence_rules.yaml": "DOCUMENTED in hypothesis_validation/confidence_calibrator (P5 接通)",
     "contradiction_rules.yaml": "DOCUMENTED in hypothesis_validation/contradiction_detector (P5 接通)",
     "logging.yaml": "DOCUMENTED in core/logging (P5 接通)",

@@ -3,7 +3,7 @@
 阶段 3 的所有信号处理 skill 共用同一套输入输出契约：
 
 - ``SignalSelection``：诊断对象（哪个 signal、哪个通道、哪个分段）；
-- ``AnalysisRunRequest``：``POST /api/analysis/run`` 的请求体；
+- ``AnalysisRunRequest``：信号分析参数；
 - ``AnalysisResult``：每次 skill 运行落地到 ``analysis_results`` 表的记录；
 - ``AnalysisRunResponse``：返回给调用方的最小汇总（tool_call_id +
   analysis_result_id + artifact_uris + peak_table_id + evidence_ids）。
@@ -56,7 +56,7 @@ class AnalysisResult(BaseModel):
 
 
 class AnalysisRunRequest(BaseModel):
-    """``POST /api/analysis/run`` 请求体。
+    """信号分析参数。
 
     ``parameters`` 是与 skill 相关的自由 dict（nperseg / overlap / band 等）；
     ``diagnostic_question`` 必须非空 —— 这条字段会写到 ToolCallRecord，

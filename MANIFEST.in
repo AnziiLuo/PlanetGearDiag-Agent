@@ -1,9 +1,10 @@
-include LICENSE README.md README.zh-CN.md .env.example alembic.ini
+include LICENSE README.md README.zh-CN.md .env.example
 recursive-include configs *.yaml
-recursive-include alembic *.py
 recursive-include report/templates *.j2
 recursive-include report/locales *.json
 recursive-include docs *.md
+recursive-include docs/images *.png
+recursive-include artifacts/representative *.html *.md
 recursive-include frontend/src *.ts *.tsx *.css
 recursive-include frontend/tests *.cjs
 include frontend/package.json frontend/package-lock.json frontend/index.html

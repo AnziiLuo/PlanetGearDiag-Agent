@@ -149,7 +149,7 @@ def get_agentic_run_summary(
 # 设计原则:
 # 1. 进流时先 dump 现有 agent_messages (避免前端打开时错过早期 step)
 # 2. 之后订阅 _SSE_QUEUES 拿 future events (controller _record_step 末尾 publish)
-# 3. ping=15s 心跳保活 (acpx 单步 30-60s, 中间无新消息浏览器以为断连)
+# 3. ping=15s 心跳保活 (LLM 单步可能耗时 30-60s, 中间无新消息浏览器以为断连)
 # 4. 客户端断连或 run 完成时退出 generator, subscribe 内 finally 清 queue
 # ====================================================================
 @router.get("/{agent_run_id}/events")

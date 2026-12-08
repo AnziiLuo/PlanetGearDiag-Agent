@@ -27,9 +27,7 @@ def test_get_llm_provider_returns_codex_provider(monkeypatch: pytest.MonkeyPatch
     assert isinstance(inner, CodexProvider)
 
 
-def test_codex_provider_is_independent_from_acpx_env(monkeypatch: pytest.MonkeyPatch):
-    monkeypatch.setenv("ACPX_BACKEND", "claude")
-    monkeypatch.setenv("ACPX_USE_CLAUDE_PRINT", "1")
+def test_codex_provider_resolves_native_provider(monkeypatch: pytest.MonkeyPatch):
     monkeypatch.setenv("CODEX_COMMAND", "codex-custom")
 
     provider = CodexProvider()

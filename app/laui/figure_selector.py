@@ -2,8 +2,6 @@ from __future__ import annotations
 
 from typing import Any
 
-from app.laui.plot_registry import section_for
-
 
 def _figure_score(art: dict[str, Any], ar_by_id: dict[str, dict[str, Any]]) -> tuple[int, int, int]:
     """H2 (PoC改进建议): 图排序权重 = (类型, family_completeness, matched_reference_count)。
@@ -47,13 +45,3 @@ def select_main_figures(
         reverse=True,
     )
     return ranked[:max_main_figures]
-
-
-def group_by_section(artifacts: list[dict[str, Any]] | None) -> dict[str, list[dict[str, Any]]]:
-    grouped: dict[str, list[dict[str, Any]]] = {}
-    for art in artifacts or []:
-        if not art:
-            continue
-        section = section_for(art.get("artifact_type") or "")
-        grouped.setdefault(section, []).append(art)
-    return grouped

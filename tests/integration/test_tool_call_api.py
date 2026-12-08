@@ -1,5 +1,5 @@
 from app.api.routes_sessions import start_session
-from app.api.routes_tools import run_tool
+from agents.signal_agent import SignalAgent
 from app.dependencies import get_object_store, get_skill_registry
 from core.ids import new_asset_id, new_signal_id
 from db.repositories.asset_repository import AssetRepository
@@ -7,7 +7,6 @@ from db.repositories.signal_repository import SignalRepository
 from schemas.asset_schema import AssetCreateRequest
 from schemas.session_schema import DiagnosticSessionCreateRequest
 from schemas.signal_schema import SignalRecord
-from schemas.skill_schema import SkillRunRequest
 
 
 def test_tool_call_and_trace(db_session, sample_asset_payload):
@@ -31,16 +30,11 @@ def test_tool_call_and_trace(db_session, sample_asset_payload):
         db=db_session,
     )
 
-    out = run_tool(
+    out = SignalAgent(db_session, get_skill_registry(), get_object_store()).run_skill(
+        session_id=session.session_id,
         skill_name="signal_profile",
-        payload=SkillRunRequest(
-            session_id=session.session_id,
-            diagnostic_question="该信号文件是否具备基本可读性和元数据完整性？",
-            parameters={"signal_id": signal.signal_id},
-        ),
-        db=db_session,
-        registry=get_skill_registry(),
-        store=get_object_store(),
+        diagnostic_question="该信号文件是否具备基本可读性和元数据完整性？",
+        parameters={"signal_id": signal.signal_id},
     )
 
     assert out.tool_call_id.startswith("TC_")

@@ -1,36 +1,4 @@
-"""阶段 3 PR 3.9 + 阶段 6 PR 6.3 收尾：跨 schema 字段对齐契约测试。
-
-为什么需要
-----------
-``重构实施方案.md`` §4.2 验收标准列了 6 条 grep / pytest 检查（第二条
-``tests/contract/test_schema_alignment.py``）。本测试做的是"把字段对齐
-约束变成可执行的 CI gate"——任何把字段拆双份、把枚举又分散到 schema
-内联 ``Literal``、删除 ``schemas/_enums.py`` 共享枚举的 PR 立刻被抓住。
-
-测试做什么
-----------
-1. ``test_evidence_graph_edge_single_source``：``EvidenceGraphEdge`` 必须
-   只在 ``schemas/evidence_graph_schema.py`` 一处出现（阶段 3 PR 3.1 的
-   单源约束）。``db/models.py`` 中的 ``EvidenceGraphEdgeModel`` 是 ORM 类
-   命名约定（``Model`` 后缀），不算双源。
-2. ``test_envelope_recommended_band_uses_low_high_hz``：envelope skill /
-   ReportValidator / EnvelopeAnalysisResult 都用 ``low_hz/high_hz``，没人
-   再写 ``band_low/band_high`` 字段名（PR 1.2 + PR 3.8）。
-3. ``test_shared_enums_module_exports_minimum_set``：``schemas/_enums.py``
-   必须暴露 PR 3.9 列出的最小枚举集（``RunStatus`` / ``HypothesisConfidenceLevel`` /
-   ``CritiqueSeverity`` / ``RAGPurpose`` / ``ReportStatus`` / ``SessionStatus``）。
-4. ``test_core_typing_module_exports_minimum_set``：``core/typing.py`` 暴露
-   PR 3.9 列出的小型 TypeAlias。
-5. ``test_required_parameter_accuracy_field_consistent``：``regression_gates.yaml`` /
-   ``metrics.yaml`` 用 ``required_parameter_accuracy``，不再以单独 ``parameter_accuracy``
-   字段名出现（PR 1.3 + PR 3.8）。
-
-为什么放在 contract/ 而不是 unit/
-----------------------------------
-跨多个模块的字段对齐属于"系统级契约"，与 ``test_alembic_sync.py``（schema
-迁移一致性）属同一类——分类放 contract/，让 CI 能跟 alembic 契约一起
-作为"上线 gate"被独立调度。
-"""
+"""Cross-module contracts for shared schemas, enums and parameter names."""
 from __future__ import annotations
 
 import re

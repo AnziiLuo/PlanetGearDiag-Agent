@@ -1,13 +1,4 @@
-"""PoC ReAct controller (agents/agentic_controller.py) 的 API 层 schema.
-
-故意与 schemas/agent_schema.py (13 步 pipeline 的 schema) 分开:
-- PoC 不接 human_gate / disabled_modules / step 端点, 那些字段对它无意义.
-- AgentRunRecord (schemas/agent_schema.py:23) 仍复用作 get_run 返回, 因为
-  ``agent_runs`` 表是共享物理表 (run_mode 字段区分模式).
-
-仅本路由模块 (app/api/routes_agentic_runs.py) 和 runtime 包装层
-(agents/agentic_runtime.py) 引用这些类型. 13 步 pipeline 不感知本文件存在.
-"""
+"""Request and response schemas for diagnostic controller runs."""
 from __future__ import annotations
 
 import os
@@ -19,15 +10,11 @@ from schemas._enums import ReportLanguage
 
 def _default_agentic_provider() -> str:
     provider = os.getenv("AGENTIC_DEFAULT_PROVIDER", "mock").strip().lower()
-    if provider == "acpx":
-        return "claude"
     return provider if provider in {"codex", "claude", "anthropic", "openai", "deepseek", "local", "mock"} else "mock"
 
 
 class AgenticRunCreateRequest(BaseModel):
-    """创建 PoC run 的请求体. provider/max_steps 默认值与
-    ``scripts/run_agentic_poc_v2.py`` 实测保持一致.
-    """
+    """Create a diagnostic run with a fixed output language and step budget."""
 
     session_id: str
     report_language: ReportLanguage = "zh"
