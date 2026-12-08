@@ -207,11 +207,8 @@ npm run dev
 
 <a id="当前版本与相关论文"></a>
 
-## 📄 当前版本与相关论文
+## 📄 相关论文与许可证
 
-**Evidence State Guided LLM Agent for Planetary Gear Fault Diagnosis**\
-*Shunan Luo、Wanqiang Liu、Yinbo Wang、He Dai、Xinhua Long*
-
-当前仓库版本及精选代表性调查报告对应论文 *Evidence State Guided LLM Agent for Planetary Gear Fault Diagnosis*（文档中的总体框架与机制图均整理自该配套研究）。正式发表信息与永久论文链接将在发表后补充。
+本仓库为研究论文 ***Evidence-State-Guided LLM Agent for Planetary Gear Fault Diagnosis*** 的官方开源实现。arXiv 预印本链接与引用信息将在上线后补充。
 
 本项目采用 [**MIT License**](LICENSE) 开源，第三方依赖遵循其各自许可证。

@@ -207,11 +207,8 @@ This release pairs the complete software framework with historical investigation
 
 <a id="current-release-and-related-publication"></a>
 
-## 📄 Publication & License
+## 📄 Paper & License
 
-**Evidence State Guided LLM Agent for Planetary Gear Fault Diagnosis**\
-*Shunan Luo, Wanqiang Liu, Yinbo Wang, He Dai, and Xinhua Long*
-
-The current release and bundled representative reports accompany the study *Evidence State Guided LLM Agent for Planetary Gear Fault Diagnosis*. Framework and mechanism diagrams in `docs/images/` are adapted from the companion study for web presentation. Formal publication metadata and a persistent DOI/link will be added upon publication.
+This repository accompanies the study ***Evidence-State-Guided LLM Agent for Planetary Gear Fault Diagnosis***. Preprint and citation details will be updated here once available on arXiv.
 
 Released under the [**MIT License**](LICENSE). Third-party packages remain subject to their respective licenses.
