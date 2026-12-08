@@ -39,16 +39,16 @@
 
 仓库内置 **12 份真实太阳轮故障试验工况（S18 · 1800 rpm / S12 · 1200 rpm）的自包含 HTML 诊断报告**（6 份中文原始运行记录 + 6 份完整保留历史决策、报错、不确定性与审计状态的英文译本）。
 
-> **阅读方式：** [`artifacts/representative/`](artifacts/representative/) 下的每份 `.html` 文件均已内嵌全部频谱与图表，无需配环境或启动服务，下载后用任意浏览器直接打开即可完整查阅。
+> **阅读方式：** 直接点击下方表格中的链接即可通过 **GitHub Pages** 在浏览器中在线查看完整渲染版报告（全部频谱与图表均已内嵌；原始 `.html` 文件亦保存在 [`artifacts/representative/`](artifacts/representative/) 目录下供离线打开）。
 
-| 试验工况 | 驱动模型 | 核心看点与调查亮点 | 自包含报告文件 |
+| 试验工况 | 驱动模型 | 核心看点与调查亮点 | 在线直读报告 |
 | :--- | :--- | :--- | :--- |
-| **S18 · 1800 rpm** | **GPT 6** | 🏆 **推荐首看（完整闭环）**：从多频带包络分析、识别提示摘要截断，到定向回查频谱数值并收敛结论的全流程 | [中文原件](artifacts/representative/sun1800rpm_codex6.0.html) · [English](artifacts/representative/sun1800rpm_codex6.0_en.html) |
-| **S18 · 1800 rpm** | **GPT 5.5** | 🔄 **缺失前提下的自适应改道**：当高阶同步方法因缺少相位/转速前提被受控拦截后，如何自动切换解调与边带核验路径 | [中文原件](artifacts/representative/sun1800rpm_codex5.5.html) · [English](artifacts/representative/sun1800rpm_codex5.5_en.html) |
-| **S18 · 1800 rpm** | **Opus 4.8** | 🎯 **紧凑机制辨析**：聚焦核心故障机理验证与竞争假设横向对比 | [中文原件](artifacts/representative/sun1800rpm_opus4.8.html) · [English](artifacts/representative/sun1800rpm_opus4.8_en.html) |
-| **S18 · 1800 rpm** | **DeepSeek 4.1 Flash** | 📚 **知识检索引导与弱特征核查**：结合领域检索修正解释并回查低幅值特征分量 | [中文原件](artifacts/representative/sun1800rpm_ds4.1f.html) · [English](artifacts/representative/sun1800rpm_ds4.1f_en.html) |
-| **S12 · 1200 rpm** | **GPT 6** | 🔬 **相近特征频率的硬核区分**：当多个理论特征频率高度邻近时，如何通过高分辨率数值复核排除混淆项 | [中文原件](artifacts/representative/sun1200rpm_codex6.html) · [English](artifacts/representative/sun1200rpm_codex6_en.html) |
-| **S12 · 1200 rpm** | **DeepSeek 4.1 Flash** | ⚠️ **失效透明复盘**：真实展示模型误读工具输出后如何影响假设分数——直观体现可追溯证据链的价值 | [中文原件](artifacts/representative/sun1200rpm_ds4.1f.html) · [English](artifacts/representative/sun1200rpm_ds4.1f_en.html) |
+| **S18 · 1800 rpm** | **GPT 6** | 🏆 **推荐首看（完整闭环）**：从多频带包络分析、识别提示摘要截断，到定向回查频谱数值并收敛结论的全流程 | [中文原件](https://anziiluo.github.io/PlanetGearDiag-Agent/artifacts/representative/sun1800rpm_codex6.0.html) · [English](https://anziiluo.github.io/PlanetGearDiag-Agent/artifacts/representative/sun1800rpm_codex6.0_en.html) |
+| **S18 · 1800 rpm** | **GPT 5.5** | 🔄 **缺失前提下的自适应改道**：当高阶同步方法因缺少相位/转速前提被受控拦截后，如何自动切换解调与边带核验路径 | [中文原件](https://anziiluo.github.io/PlanetGearDiag-Agent/artifacts/representative/sun1800rpm_codex5.5.html) · [English](https://anziiluo.github.io/PlanetGearDiag-Agent/artifacts/representative/sun1800rpm_codex5.5_en.html) |
+| **S18 · 1800 rpm** | **Opus 4.8** | 🎯 **紧凑机制辨析**：聚焦核心故障机理验证与竞争假设横向对比 | [中文原件](https://anziiluo.github.io/PlanetGearDiag-Agent/artifacts/representative/sun1800rpm_opus4.8.html) · [English](https://anziiluo.github.io/PlanetGearDiag-Agent/artifacts/representative/sun1800rpm_opus4.8_en.html) |
+| **S18 · 1800 rpm** | **DeepSeek 4.1 Flash** | 📚 **知识检索引导与弱特征核查**：结合领域检索修正解释并回查低幅值特征分量 | [中文原件](https://anziiluo.github.io/PlanetGearDiag-Agent/artifacts/representative/sun1800rpm_ds4.1f.html) · [English](https://anziiluo.github.io/PlanetGearDiag-Agent/artifacts/representative/sun1800rpm_ds4.1f_en.html) |
+| **S12 · 1200 rpm** | **GPT 6** | 🔬 **相近特征频率的硬核区分**：当多个理论特征频率高度邻近时，如何通过高分辨率数值复核排除混淆项 | [中文原件](https://anziiluo.github.io/PlanetGearDiag-Agent/artifacts/representative/sun1200rpm_codex6.html) · [English](https://anziiluo.github.io/PlanetGearDiag-Agent/artifacts/representative/sun1200rpm_codex6_en.html) |
+| **S12 · 1200 rpm** | **DeepSeek 4.1 Flash** | ⚠️ **失效透明复盘**：真实展示模型误读工具输出后如何影响假设分数——直观体现可追溯证据链的价值 | [中文原件](https://anziiluo.github.io/PlanetGearDiag-Agent/artifacts/representative/sun1200rpm_ds4.1f.html) · [English](https://anziiluo.github.io/PlanetGearDiag-Agent/artifacts/representative/sun1200rpm_ds4.1f_en.html) |
 
 *注：试验台物理工况标签并不意味着单通道振动足以唯一定位故障。英文 `_en.html` 为历史中文报告的忠实译本（非重新运行），图内原始坐标与标注保留原语言。*
 
