@@ -37,7 +37,7 @@ Planetary gearbox vibration superposes multiple simultaneous gear meshes, time-v
 
 ## 🔍 Representative Investigations (No Setup Required)
 
-Explore **12 self-contained HTML diagnostic reports** (6 original Chinese runs and 6 faithful English translations preserving every historical decision, parameter check, error, and audit state) from physical sun-gear-fault test conditions (**S18** at 1800 rpm and **S12** at 1200 rpm).
+Explore **12 self-contained HTML diagnostic reports** (available in both English and Chinese, preserving every decision, parameter check, error, and audit state) from physical sun-gear-fault test conditions (**S18** at 1800 rpm and **S12** at 1200 rpm).
 
 > **How to view:** Click any report link below to open the rendered interactive webpage directly via **GitHub Pages** (all spectrum figures are self-contained; raw `.html` files also live in [`artifacts/representative/`](artifacts/representative/) for local offline viewing).
 
@@ -50,7 +50,7 @@ Explore **12 self-contained HTML diagnostic reports** (6 original Chinese runs a
 | **S12 · 1200 rpm** | **GPT 6** | 🔬 **Close-frequency discrimination**: High-resolution numerical verification separating nearby theoretical fault frequencies | [English](https://anziiluo.github.io/PlanetGearDiag-Agent/artifacts/representative/sun1200rpm_codex6_en.html) · [中文](https://anziiluo.github.io/PlanetGearDiag-Agent/artifacts/representative/sun1200rpm_codex6.html) |
 | **S12 · 1200 rpm** | **DeepSeek 4.1 Flash** | ⚠️ **Failure-mode transparency**: Exposes how misreading method outputs affects hypothesis updates—and why traceable evidence trails matter | [English](https://anziiluo.github.io/PlanetGearDiag-Agent/artifacts/representative/sun1200rpm_ds4.1f_en.html) · [中文](https://anziiluo.github.io/PlanetGearDiag-Agent/artifacts/representative/sun1200rpm_ds4.1f.html) |
 
-*Note: Physical test-rig condition labels do not guarantee unique fault localization from a single vibration channel. English `_en.html` files are translations of historical runs rather than new LLM executions; embedded plot labels retain their original language.*
+*Note: Physical test-rig condition labels do not guarantee unique fault localization from a single vibration channel.*
 
 ---
 
