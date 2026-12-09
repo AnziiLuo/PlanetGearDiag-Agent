@@ -6,13 +6,14 @@
 
 *告别黑盒贴标签与盲目工具套壳：围绕证据状态组织多轮信号调查、受控执行数字信号处理工具、按需回查原始频谱数值，并完整保留竞争假设与结论边界。*
 
+[![arXiv](https://img.shields.io/badge/arXiv-2612.13230-b31b1b.svg)](https://arxiv.org/abs/2612.13230)
 [![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
 [![Python 3.11+](https://img.shields.io/badge/Python-3.11%2B-3776AB.svg)](pyproject.toml)
 [![Backend: FastAPI](https://img.shields.io/badge/Backend-FastAPI-009688.svg)](app/main.py)
 [![Workbench: React + Vite](https://img.shields.io/badge/Workbench-React%20%2B%20TS-61DAFB.svg)](frontend/)
 [![Language](https://img.shields.io/badge/UI%20%26%20Report-中文%20%7C%20English-orange.svg)](#工作台预览)
 
-[**🔍 在线/离线读真实报告**](#代表性调查案例) · [**🖥️ 双语工作台**](#工作台预览) · [**🧠 方法与架构**](#方法与架构) · [**🗺️ 核心代码导读**](#从论文到代码) · [**⚡ 快速开始**](#安装与启动) · [**English**](README.md)
+[**📄 论文 (arXiv)**](https://arxiv.org/abs/2612.13230) · [**🔍 在线读真实报告**](#代表性调查案例) · [**🖥️ 双语工作台**](#工作台预览) · [**🧠 方法与架构**](#方法与架构) · [**🗺️ 核心代码导读**](#从论文到代码) · [**⚡ 快速开始**](#安装与启动) · [**English**](README.md)
 
 </div>
 
@@ -207,8 +208,18 @@ npm run dev
 
 <a id="当前版本与相关论文"></a>
 
-## 📄 相关论文与许可证
+## 📄 相关论文、引用与许可证
 
-本仓库为研究论文 ***Evidence-State-Guided LLM Agent for Planetary Gear Fault Diagnosis*** 的官方开源实现。arXiv 预印本链接与引用信息将在上线后补充。
+本仓库为研究论文 ***Evidence-State-Guided LLM Agent for Planetary Gear Fault Diagnosis*** 的官方开源实现（[**arXiv:2612.13230**](https://arxiv.org/abs/2612.13230) · [**PDF 全文**](https://arxiv.org/pdf/2612.13230)）。如本工作对您的研究有帮助，欢迎引用：
+
+```bibtex
+@article{luo2026evidencestate,
+  title   = {Evidence-State-Guided LLM Agent for Planetary Gear Fault Diagnosis},
+  author  = {Luo, Shunan and Liu, Wanqiang and Wang, Yinbo and Dai, He and Long, Xinhua},
+  journal = {arXiv preprint arXiv:2612.13230},
+  year    = {2026},
+  url     = {https://arxiv.org/abs/2612.13230}
+}
+```
 
 本项目采用 [**MIT License**](LICENSE) 开源，第三方依赖遵循其各自许可证。

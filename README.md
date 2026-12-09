@@ -6,13 +6,14 @@
 
 *Move beyond black-box fault labels and naive tool-calling: conduct traceable, multi-step vibration investigations with governed signal-processing execution, on-demand spectrum reinspection, and calibrated diagnostic uncertainty.*
 
+[![arXiv](https://img.shields.io/badge/arXiv-2612.13230-b31b1b.svg)](https://arxiv.org/abs/2612.13230)
 [![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
 [![Python 3.11+](https://img.shields.io/badge/Python-3.11%2B-3776AB.svg)](pyproject.toml)
 [![Backend: FastAPI](https://img.shields.io/badge/Backend-FastAPI-009688.svg)](app/main.py)
 [![Workbench: React + Vite](https://img.shields.io/badge/Workbench-React%20%2B%20TS-61DAFB.svg)](frontend/)
 [![Language](https://img.shields.io/badge/UI%20%26%20Report-English%20%7C%20中文-orange.svg)](#workbench-preview)
 
-[**🔍 Read Real Reports**](#representative-investigations) · [**🖥️ Workbench**](#workbench-preview) · [**🧠 Method & Architecture**](#method-and-architecture) · [**🗺️ Code Guide**](#from-paper-to-code) · [**⚡ Quick Start**](#installation-and-startup) · [**简体中文**](README.zh-CN.md)
+[**📄 Paper (arXiv)**](https://arxiv.org/abs/2612.13230) · [**🔍 Read Real Reports**](#representative-investigations) · [**🖥️ Workbench**](#workbench-preview) · [**🧠 Method & Architecture**](#method-and-architecture) · [**🗺️ Code Guide**](#from-paper-to-code) · [**⚡ Quick Start**](#installation-and-startup) · [**简体中文**](README.zh-CN.md)
 
 </div>
 
@@ -207,8 +208,18 @@ This release pairs the complete software framework with historical investigation
 
 <a id="current-release-and-related-publication"></a>
 
-## 📄 Paper & License
+## 📄 Paper, Citation & License
 
-This repository accompanies the study ***Evidence-State-Guided LLM Agent for Planetary Gear Fault Diagnosis***. Preprint and citation details will be updated here once available on arXiv.
+This repository accompanies the paper ***Evidence-State-Guided LLM Agent for Planetary Gear Fault Diagnosis*** ([**arXiv:2612.13230**](https://arxiv.org/abs/2612.13230) · [**PDF**](https://arxiv.org/pdf/2612.13230)). If you find this work or codebase useful in your research, please cite:
+
+```bibtex
+@article{luo2026evidencestate,
+  title   = {Evidence-State-Guided LLM Agent for Planetary Gear Fault Diagnosis},
+  author  = {Luo, Shunan and Liu, Wanqiang and Wang, Yinbo and Dai, He and Long, Xinhua},
+  journal = {arXiv preprint arXiv:2612.13230},
+  year    = {2026},
+  url     = {https://arxiv.org/abs/2612.13230}
+}
+```
 
 Released under the [**MIT License**](LICENSE). Third-party packages remain subject to their respective licenses.
